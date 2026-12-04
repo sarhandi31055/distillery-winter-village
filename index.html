@@ -196,7 +196,7 @@ button:disabled{opacity:.35;cursor:default}
   <section class="left">
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=5" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=6" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
       </div>
@@ -253,7 +253,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 5, Dec 4.</p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 6, Dec 4.</p>
   </section>
  </div>
 </main>
@@ -270,7 +270,7 @@ button:disabled{opacity:.35;cursor:default}
 
 <script>
 {
-const M=0.35, WALK=50, VER=5;
+const M=0.35, WALK=50, VER=6;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -562,7 +562,7 @@ $('gps').onclick=()=>{
 {const n=innerWidth<600?28:50,s=$('snow');let h='';for(let i=0;i<n;i++){const z=2+Math.random()*5;h+=`<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.4+Math.random()*.5};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`}s.innerHTML=h}
 
 // ---- family sharing (Firebase Realtime Database over REST) ----
-const DB='';
+const DB='https://winter-village-raid-default-rtdb.firebaseio.com';
 const FCOL=['#e8590c','#9c36b5','#2b8a3e','#c2255c','#1971c2','#f08c00'];
 let FAM={},fes=null,fon=false,lastPush=0;
 if(!S.mid){S.mid='m'+Math.random().toString(36).slice(2,10);save()}
@@ -581,7 +581,8 @@ function famList(){
 const roomOk=()=>{const c=$('famcode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');$('famcode').value=c;return c.length>=4?c:''};
 function famStatus(t,on){$('famstat').textContent=t;$('famstat').classList.toggle('on',!!on)}
 async function famPush(force){if(!fon||!DB||!live)return;if(!force&&Date.now()-lastPush<8000)return;lastPush=Date.now();
-  try{await fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'PUT',body:JSON.stringify({name:S.fam.name||'Family',lat:+live.lat.toFixed(6),lng:+live.lng.toFixed(6),acc:Math.round(acc),t:Date.now()})})}catch(e){}}
+  try{const r=await fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'PUT',body:JSON.stringify({name:S.fam.name||'Family',lat:+live.lat.toFixed(6),lng:+live.lng.toFixed(6),acc:Math.round(acc),t:Date.now()})});
+    if(r.status===401||r.status===403)famStatus('The database is refusing updates. In Firebase, open Realtime Database › Rules, paste the rules again and tap Publish.')}catch(e){}}
 function famStart(){
   if(!DB){famStatus('Family sharing is not switched on yet. Ask whoever set up this map to finish the setup.');return}
   const room=roomOk();if(!room){famStatus('Enter a room code with at least 4 letters or numbers, or tap “New code”.');return}
@@ -595,6 +596,7 @@ function famStart(){
         if(m.data===null)delete o[last];else o[last]=merge?Object.assign(o[last]||{},m.data):m.data}
       draw()};
     fes.addEventListener('put',e=>apply(e,false));fes.addEventListener('patch',e=>apply(e,true));
+    fes.addEventListener('cancel',()=>famStatus('The database is refusing access. In Firebase, open Realtime Database › Rules, paste the rules again and tap Publish.'));
     fes.onerror=()=>famStatus('Reconnecting…');fes.onopen=()=>famStatus(`Sharing live in room ${room} as “${S.fam.name||'Family'}”.`,true);
   }catch(e){famStatus('Could not connect. Check your internet.')}
   famPush(true);draw();
