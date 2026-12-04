@@ -291,6 +291,29 @@ button:disabled{opacity:.35;cursor:default}
 .hit.p{width:30px;height:30px;background:#1a5fb4;color:#fff;font:800 12px/1 inherit;border:2px solid #fff;border-radius:8px;box-shadow:0 2px 6px #0006;display:grid;place-items:center}
 .pkic{width:26px;height:26px;border-radius:7px;background:#1a5fb4;color:#fff;font:800 12px/26px sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 2px 6px #0006}
 @media(max-width:959px){.tabbar a{font-size:10.5px}.tabbar a span{font-size:19px}#mapsec .leaflet-top{top:calc(60px + env(safe-area-inset-top,0px))}}
+
+/* v19: calmer map overlay on phone */
+@media(max-width:959px){
+ #mapsec{bottom:calc(var(--tb) + var(--peek) - 22px)!important}
+ #mapsec .seg{right:auto;width:210px;padding:3px;border-radius:12px}
+ #mapsec .seg button{min-height:32px;font-size:13px}
+ #mapsec .gps{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:0!important;top:calc(10px + env(safe-area-inset-top,0px))}
+ #mapsec .gps::before{content:"";width:16px;height:16px;border-radius:50%;border:3px solid #fff;display:block;margin:auto;box-sizing:border-box}
+ #mapsec .gps.on{background:#1a73e8;color:#fff}#mapsec .gps.on::before{background:#fff}
+ #mapsec .mapbar{top:calc(62px + env(safe-area-inset-top,0px))}
+ #mapsec #zin,#mapsec #zout,#mapsec #here{display:none}
+ #mapsec .gps.on~.mapbar #here{display:block}
+ #mapsec #home{width:44px;height:44px;padding:0;border-radius:50%;font-size:0}
+ #mapsec #home::before{content:"⌂";font-size:22px;line-height:44px}
+ #mapsec .hint{top:calc(56px + env(safe-area-inset-top,0px));left:12px;right:68px}
+ #mapsec .leaflet-control-zoom{display:none}
+ .fabs{top:-66px!important;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .fabs button{height:54px!important;display:grid!important;grid-template-columns:auto minmax(0,1fr);column-gap:8px;row-gap:1px;align-content:center;font-size:13.5px!important;border-radius:27px!important;line-height:1.15;text-align:left;padding:0 12px!important;white-space:nowrap}
+ .fabs .diaper{grid-row:1/3}.fabs .bnext{grid-template-columns:minmax(0,1fr)}
+ .fabs small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .fabs small{display:block;font-size:11px!important}
+ .fabs .diaper{width:28px!important;height:21px!important;flex:none}
+}
 </style>
 </head>
 <body>
@@ -312,7 +335,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=18" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=19" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -395,7 +418,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 18, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 19, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
@@ -418,7 +441,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=18;
+const M=0.35, WALK=50, VER=19;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -716,13 +739,13 @@ function sheetTo(st,instant){if(!mobile())return;sheetState=st;if(instant)FEED.c
 const W=$('wrap'),MI=$('mapin');
 const getH=()=>parseFloat(MI.style.getPropertyValue('--h'));
 function setH(h,fx,fy,sx,sy){
-  const minH=Math.max(W.clientWidth/2.6157,200),maxH=Math.max(1500,minH);h=Math.max(minH,Math.min(maxH,h));
+  const minH=Math.max(W.clientWidth/2.6157,innerWidth<960?W.clientHeight:200),maxH=Math.max(1500,minH);h=Math.max(minH,Math.min(maxH,h));
   MI.style.setProperty('--h',h+'px');const w=h*2.6157;
   if(fx!=null){W.scrollLeft=fx*w-sx;W.scrollTop=fy*h-sy}
 }
 function zoomAt(f,cx,cy){const h=getH(),w=h*2.6157;cx??=W.clientWidth/2;cy??=W.clientHeight/2;setH(h*f,(W.scrollLeft+cx)/w,(W.scrollTop+cy)/h,cx,cy)}
 function sizeMap(){
-  const wide=innerWidth>=960;const wh=wide?Math.max(420,Math.min(innerHeight-150,820)):Math.max(300,$('mapsec').clientHeight);
+  const wide=innerWidth>=960;const wh=wide?Math.max(420,Math.min(innerHeight-150,820)):Math.max(200,$('mapsec').clientHeight);
   W.style.setProperty('--wh',wh+'px');setH(wh);
 }
 function focusOn(p,smooth=true){
@@ -957,6 +980,7 @@ function cityInit(){if(LM)return true;if(!window.L){$('hint').textContent='The c
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LM);
   ovl=new (VOV(L))();ovl.addTo(LM);cityLayer=L.layerGroup().addTo(LM);
   L.marker([43.6503,-79.3595],{title:'Distillery Winter Village'}).addTo(LM).bindTooltip('Winter Village');
+  LM.on('zoomend',()=>{if(view!=='c'||LM.getZoom()<17)return;const c=LM.getCenter();if(hav(c.lat,c.lng,43.6503,-79.3595)<500){setView('v');const q=project(c.lat,c.lng);setTimeout(()=>focusOn(q,false),80)}});
   try{PARK.forEach(k=>L.marker([k[4],k[5]],{icon:L.divIcon({className:'',html:`<div class="pkic">P${k[0]}</div>`,iconSize:[26,26],iconAnchor:[13,13]}),title:'Parking plan '+k[0]}).addTo(LM).on('click',()=>pkSheet(k[0])))}catch(e){}
   LM.on('zoomend',()=>{if(LM.getZoom()>=17&&LM.getBounds().contains([43.6503,-79.3595])&&!liveOff){}});
   cityDraw();return true}
