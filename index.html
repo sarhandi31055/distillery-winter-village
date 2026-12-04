@@ -42,6 +42,17 @@ body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"S
 .sel::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#13202d}
 .me{width:20px;height:20px;background:#6b7480;border:3px solid #fff;box-shadow:0 1px 4px #0006}
 .me.live{background:#1a73e8}
+.fam{width:22px;height:22px;border:3px solid #fff;box-shadow:0 1px 5px #0008}
+.famlbl{position:absolute;transform:translate(-50%,14px);background:#13202d;color:#fff;font:600 12px/1.2 inherit;padding:3px 7px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.fset{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.fset label{font-size:13px;color:var(--dim);display:grid;gap:4px}
+.fset input{text-transform:none}
+#famcode{text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.frow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.frow button{flex:1 1 auto}
+.fdot{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #0003;vertical-align:-2px;margin-right:6px}
+.fstat{font-size:14px;margin:10px 0 0;color:var(--dim)}
+.fstat.on{color:var(--green);font-weight:600}
 .acc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#1a73e822;border:1px solid #1a73e866;pointer-events:none}
 button,.btn{font:600 15px/1.15 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:active,.btn:active{opacity:.8}
@@ -185,7 +196,7 @@ button:disabled{opacity:.35;cursor:default}
   <section class="left">
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=4" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=5" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
       </div>
@@ -207,6 +218,17 @@ button:disabled{opacity:.35;cursor:default}
         <button class="bnext" id="bnext">Next food stop<small id="nextsub">add stops below</small></button>
       </div>
       <div id="out"></div>
+    </div>
+
+    <div class="panel" id="fampanel">
+      <h2>Family sharing</h2>
+      <div class="fset">
+        <label>Your family name<input type="text" id="famname" maxlength="24" placeholder="e.g. The Jans" autocomplete="off"></label>
+        <label>Room code<input type="text" id="famcode" maxlength="12" placeholder="e.g. SNOW42" autocomplete="off"></label>
+      </div>
+      <div class="frow"><button class="pri" id="famgo">Start sharing</button><button id="famlink">Share link</button><button id="famnew">New code</button></div>
+      <p class="fstat" id="famstat">Both families use the same room code to see each other live on the map.</p>
+      <ul class="list" id="famlist" style="margin-top:10px"></ul>
     </div>
 
     <div class="panel" id="routepanel">
@@ -231,7 +253,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Version 4, Dec 4.</p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 5, Dec 4.</p>
   </section>
  </div>
 </main>
@@ -248,7 +270,7 @@ button:disabled{opacity:.35;cursor:default}
 
 <script>
 {
-const M=0.35, WALK=50;
+const M=0.35, WALK=50, VER=5;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -308,7 +330,7 @@ const WCS=[
 const GATE={x:838,y:92}, MID={x:860,y:300};
 
 const KEY='dwv-raid-gps-v1';
-let S={picks:[],maybe:[],ate:{},pol:{},sc:{},me:null,cal:[],suggest:true,intro:false};
+let S={picks:[],maybe:[],ate:{},pol:{},sc:{},me:null,cal:[],suggest:true,intro:false,fam:{name:'',room:''},mid:''};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){if(j.suggest===undefined&&(j.picks||[]).length)j.suggest=false;S=Object.assign(S,j)}}catch(e){}
 {const u=new URLSearchParams(location.search),ok=v=>(v||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>BY[x]);
  const a=ok(u.get('stops')),b=ok(u.get('extra'));
@@ -351,6 +373,7 @@ function drawMap(P){
   const me=here();
   if(me&&live&&acc){const r=Math.min(acc,120)/0.35;h+=`<div class="acc" style="${pos(me)};width:${r/8.5}%;height:${r/3.25}%"></div>`}
   if(me)h+=`<div class="mk me${live?' live':''}" style="${pos(me)}"></div>`;
+  h+=famMarks();
   h+=Object.keys(PHO).filter(i=>BY[i]).map(i=>`<div class="polmk" style="${pos(BY[i])}"><img src="${PHO[i]}" alt=""></div>`).join('');
   if(sel)h+=`<div class="mk sel" style="${pos(sel)}">${esc((sel.food?sel.id+' · ':'')+sel.name)}</div>`;
   $('marks').innerHTML=h;
@@ -381,6 +404,7 @@ function draw(){
   $('maybe').innerHTML=mb.length?`<h2 style="margin-top:16px">If there's time</h2><ul class="list">${mb.map(p=>{const near=P.todo.length?P.todo.reduce((a,b)=>d(a,p)<d(b,p)?a:b):null;return `<li class="it"><div class="top"><span class="n" style="background:transparent;border:2px dashed var(--acc);color:var(--acc)">B</span><div><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id}${near?` · ${meters(d(near,p))} m from ${esc(near.name)}`:''}</div></div><button data-show="${p.id}">Map</button></div><div class="acts"><button data-promote="${p.id}">Add to route</button></div></li>`}).join('')}</ul>`:'';
   $('sugroute').hidden=!S.manual;
   if(typeof drawMem==='function')drawMem();
+  if(typeof famList==='function')famList();
   $('sugpanel').hidden=!S.suggest;
   if(S.suggest)$('sugs').innerHTML=SUG.map(([id,em,txt,img])=>{const p=BY[id],on=S.picks.includes(id);
     return `<div class="sug">${photo(id,em)}<div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
@@ -449,6 +473,7 @@ const TOUR=[
 ['gps','Show my location','Tap this and allow location. A blue dot follows you as you walk. If you are far away, the map waits on the village until you arrive.'],
 ['here','Correct my position','If the dot looks a little off, tap this, then tap where you are really standing. Two corrections in different spots make it accurate.'],
 ['bwc','Diaper emergency','One tap finds the closest public washroom with a change table and gives you walking directions.'],
+['fampanel','Family sharing','Both families type the same room code and tap Start sharing. You will see each other as coloured dots on the map. Tap Share link to send the code.'],
 ['bnext','Next food stop','Shows your next stop on the map and how far away it is.'],
 ['routepanel','Your food route','Your stops, in the shortest walking loop. Use ↑ ↓ to change the order and “Get directions” to walk to one stop. Tap “Add photo” at each stop to pin your picture on the map, then make a memory card at the end.'],
 ['legendpanel','All cabins','Every cabin on the map, grouped by type. Tap a row to see its photo, halal info, and buttons for Map, + Route and Directions.'],
@@ -527,7 +552,7 @@ $('gps').onclick=()=>{
     if(!liveOff)S.me=project(live.lat,live.lng);
     $('gps').classList.add('on');
     $('gps').textContent=liveOff?`You're about ${km<10?km.toFixed(1):Math.round(km)} km away. Your dot appears when you arrive.`:`Location on · accurate to ${Math.round(acc)} m · tap to turn off`;
-    save();draw();if(follow&&!liveOff)focusOn(S.me,false);
+    save();draw();famPush();if(follow&&!liveOff)focusOn(S.me,false);
   },err=>{$('gps').classList.remove('on');$('gps').textContent='Show my location';watchId=null;
     $('hint').textContent=err.code===1?'Location is blocked. iPhone: Settings › Privacy › Location Services › Safari Websites › While Using. Then try again.':'Could not get a GPS fix. Try again outside, or use “Correct my position”.'},
   {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
@@ -535,6 +560,58 @@ $('gps').onclick=()=>{
 
 // ---- snow ----
 {const n=innerWidth<600?28:50,s=$('snow');let h='';for(let i=0;i<n;i++){const z=2+Math.random()*5;h+=`<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.4+Math.random()*.5};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`}s.innerHTML=h}
+
+// ---- family sharing (Firebase Realtime Database over REST) ----
+const DB='';
+const FCOL=['#e8590c','#9c36b5','#2b8a3e','#c2255c','#1971c2','#f08c00'];
+let FAM={},fes=null,fon=false,lastPush=0;
+if(!S.mid){S.mid='m'+Math.random().toString(36).slice(2,10);save()}
+{const r=new URLSearchParams(location.search).get('room');if(r){S.fam=S.fam||{};S.fam.room=r.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);save()}}
+const fcol=id=>FCOL[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%FCOL.length];
+const others=()=>Object.entries(FAM).filter(([k,v])=>k!==S.mid&&v&&typeof v.lat==='number'&&Date.now()-v.t<10*60*1000);
+function famMarks(){return others().map(([k,v])=>{const km=distKm(v.lat,v.lng);if(km>0.8)return '';const q=project(v.lat,v.lng);
+  return `<div class="mk fam" style="${pos(q)};background:${fcol(k)}"></div><div class="famlbl" style="${pos(q)}">${esc(v.name||'Family')}</div>`}).join('')}
+function famList(){
+  const o=others(),me=here();
+  $('famlist').innerHTML=fon?(o.length?o.map(([k,v])=>{const km=distKm(v.lat,v.lng),q=project(v.lat,v.lng),ago=Math.round((Date.now()-v.t)/60000);
+    const far=km>0.8,dist=far?`${km<10?km.toFixed(1):Math.round(km)} km from the village`:(me?`${meters(d(me,q))} m from you`:'in the village');
+    return `<li class="it"><div class="top"><span class="fdot" style="background:${fcol(k)}"></span><div><div class="nm">${esc(v.name||'Family')}</div><div class="meta">${dist} · ${ago<1?'just now':ago+' min ago'}</div></div>${far?'':`<button data-famfind="${k}">Find</button>`}</div></li>`}).join('')
+    :'<li class="empty">Nobody else in this room yet. Send them the share link.</li>'):'';
+}
+const roomOk=()=>{const c=$('famcode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');$('famcode').value=c;return c.length>=4?c:''};
+function famStatus(t,on){$('famstat').textContent=t;$('famstat').classList.toggle('on',!!on)}
+async function famPush(force){if(!fon||!DB||!live)return;if(!force&&Date.now()-lastPush<8000)return;lastPush=Date.now();
+  try{await fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'PUT',body:JSON.stringify({name:S.fam.name||'Family',lat:+live.lat.toFixed(6),lng:+live.lng.toFixed(6),acc:Math.round(acc),t:Date.now()})})}catch(e){}}
+function famStart(){
+  if(!DB){famStatus('Family sharing is not switched on yet. Ask whoever set up this map to finish the setup.');return}
+  const room=roomOk();if(!room){famStatus('Enter a room code with at least 4 letters or numbers, or tap “New code”.');return}
+  S.fam={name:$('famname').value.trim().slice(0,24),room};save();
+  fon=true;$('famgo').textContent='Stop sharing';
+  if(watchId===null)$('gps').click();
+  try{fes&&fes.close();fes=new EventSource(`${DB}/rooms/${room}.json`);
+    const apply=(ev,merge)=>{const m=JSON.parse(ev.data);if(!m)return;const parts=m.path.split('/').filter(Boolean);
+      if(!parts.length){FAM=merge?Object.assign(FAM,m.data||{}):(m.data||{})}
+      else{let o=FAM;for(let i=0;i<parts.length-1;i++){o[parts[i]]=o[parts[i]]||{};o=o[parts[i]]}const last=parts[parts.length-1];
+        if(m.data===null)delete o[last];else o[last]=merge?Object.assign(o[last]||{},m.data):m.data}
+      draw()};
+    fes.addEventListener('put',e=>apply(e,false));fes.addEventListener('patch',e=>apply(e,true));
+    fes.onerror=()=>famStatus('Reconnecting…');fes.onopen=()=>famStatus(`Sharing live in room ${room} as “${S.fam.name||'Family'}”.`,true);
+  }catch(e){famStatus('Could not connect. Check your internet.')}
+  famPush(true);draw();
+}
+function famStop(){fon=false;$('famgo').textContent='Start sharing';try{fes&&fes.close()}catch(e){}fes=null;FAM={};
+  if(DB&&S.fam.room)fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'DELETE',keepalive:true}).catch(()=>{});
+  famStatus('Sharing is off. Your dot is removed from the room.');draw()}
+$('famname').value=(S.fam&&S.fam.name)||'';$('famcode').value=(S.fam&&S.fam.room)||'';
+$('famgo').onclick=()=>fon?famStop():famStart();
+$('famnew').onclick=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];$('famcode').value=c;if(fon){famStop()}famStatus('New code ready. Tap “Start sharing”, then “Share link”.')};
+$('famlink').onclick=async()=>{const room=roomOk();if(!room){famStatus('Enter a room code first, or tap “New code”.');return}
+  const url=location.origin+location.pathname+'?room='+room+'&v='+VER;
+  try{if(navigator.share){await navigator.share({title:'Winter Village map',text:'Join our room '+room+' to see each other on the map:',url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);famStatus('Link copied: '+url)}catch(e){famStatus('Send them this link: '+url)}};
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.famfind;if(k&&FAM[k]){follow=false;focusOn(project(FAM[k].lat,FAM[k].lng))}});
+addEventListener('pagehide',()=>{if(fon&&DB)fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'DELETE',keepalive:true}).catch(()=>{})});
+setInterval(()=>{if(fon)famList()},30000);
 
 // ---- photo memories: stored only on this phone (IndexedDB) ----
 const PHO={};let idb=null;
