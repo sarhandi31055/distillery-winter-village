@@ -167,6 +167,22 @@ button:disabled{opacity:.35;cursor:default}
 .vov{transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none;opacity:.92;max-width:none!important}
 .fbar{display:flex;justify-content:flex-end;margin:-4px 0 8px}
 .fbar button{min-height:34px;font-size:13px;padding:0 12px}
+#hits{position:absolute;inset:0;z-index:3}
+.hit{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:transparent;border:0}
+.hit.w{width:44px;height:44px}
+.hit:focus-visible{outline:3px solid var(--acc)}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);z-index:22;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -6px 30px #0006;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+.sheet .sh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.sheet .ph{width:84px;height:84px;aspect-ratio:auto;border-radius:10px;overflow:hidden;font-size:34px}
+.sheet .nm{font-size:18px}
+.sheet .acts .btn,.sheet .acts button{min-height:46px;font-size:15px}
+.sheet .x{min-height:36px;width:36px;padding:0;border-radius:50%}
+.wcico{width:84px;height:84px;border-radius:10px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:26px}
+.jn{position:fixed;inset:0;z-index:26;background:#0b1825cc;display:grid;place-items:center;padding:16px}
+.jn .box{background:var(--card);border-radius:18px;padding:20px;max-width:400px;width:100%}
+.jn h3{margin:0 0 4px;font-size:21px}
+.jn input{margin:12px 0}
+.jn button{width:100%;min-height:50px;font-size:17px}
 </style>
 </head>
 <body>
@@ -208,9 +224,10 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=7" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=8" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
+        <div id="hits"></div>
       </div>
     </div>
     <button class="gps" id="gps">Show my location</button>
@@ -265,11 +282,15 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 7, Dec 4.</p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 8, Dec 4.</p>
   </section>
  </div>
 </main>
 
+<div class="sheet" id="sheet" hidden></div>
+<div class="jn" id="join" hidden><div class="box"><h3>Join the family map</h3><p class="meta" style="margin:0" id="jtext"></p>
+  <input type="text" id="jname" maxlength="24" placeholder="Your family name, e.g. The Jans" autocomplete="off">
+  <button class="pri" id="jgo">Join and share my location</button><button class="ghost" id="jno" style="margin-top:6px">Not now</button></div></div>
 <div class="tour" id="tour" hidden>
   <div class="spot" id="spot"></div>
   <div class="tip" id="tip" role="dialog" aria-live="polite">
@@ -283,7 +304,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=7;
+const M=0.35, WALK=50, VER=8;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -484,13 +505,14 @@ $('hidesug').onclick=()=>{S.suggest=false;save();draw()};
 // ---- guided tour ----
 const TOUR=[
 ['tabc','Village and city maps','Switch to the City map to see everyone anywhere in the GTA on a street map. Zoom in near the Distillery and the village map appears on top. It switches to the Village map by itself when you arrive.'],
-['wrap','The map','This is the official village map. Pinch or use + and − to zoom, and drag to move around. Numbers on the map are your food stops in order.'],
+['wrap','The map','Tap any WC, cabin number or photo op on the map for details and directions. This is the official village map. Pinch or use + and − to zoom, and drag to move around. Numbers on the map are your food stops in order.'],
 ['gps','Show my location','Tap this and allow location. A blue dot follows you as you walk. If you are far away, the map waits on the village until you arrive.'],
 ['here','Correct my position','If the dot looks a little off, tap this, then tap where you are really standing. Two corrections in different spots make it accurate.'],
 ['bwc','Diaper emergency','One tap finds the closest public washroom with a change table and gives you walking directions.'],
 ['fampanel','Family sharing','Both families type the same room code and tap Start sharing. You will see each other as coloured dots on the map. Tap Share link to send the code.'],
 ['bnext','Next food stop','Shows your next stop on the map and how far away it is.'],
 ['routepanel','Your food route','Your stops, in the shortest walking loop. Use ↑ ↓ to change the order and “Get directions” to walk to one stop. Tap “Add photo” at each stop to pin your picture on the map, then make a memory card at the end.'],
+['routepanel','Polaroid photos','At each stop tap “Add photo” to take or pick a picture. It is pinned on the map as a little Polaroid, and “Make our memory card” turns them all into one picture to save or share. Photos stay on your phone.'],
 ['legendpanel','All cabins','Every cabin on the map, grouped by type. Tap a row to see its photo, halal info, and buttons for Map, + Route and Directions.'],
 ['how','How to use','Open this tour again any time from here.']];
 let ti=0;
@@ -581,7 +603,8 @@ const DB='https://winter-village-raid-default-rtdb.firebaseio.com';
 const FCOL=['#e8590c','#9c36b5','#2b8a3e','#c2255c','#1971c2','#f08c00'];
 let FAM={},fes=null,fon=false,lastPush=0;
 if(!S.mid){S.mid='m'+Math.random().toString(36).slice(2,10);save()}
-{const r=new URLSearchParams(location.search).get('room');if(r){S.fam=S.fam||{};S.fam.room=r.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);save()}}
+let JOINLINK=false;
+{const r=new URLSearchParams(location.search).get('room');if(r){JOINLINK=true;S.fam=S.fam||{};S.fam.room=r.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);save()}}
 const fcol=id=>FCOL[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%FCOL.length];
 const others=()=>Object.entries(FAM).filter(([k,v])=>k!==S.mid&&v&&typeof v.lat==='number'&&Date.now()-v.t<10*60*1000);
 function famMarks(){return others().map(([k,v])=>{const km=distKm(v.lat,v.lng);if(km>0.8)return '';const q=project(v.lat,v.lng);
@@ -601,7 +624,7 @@ async function famPush(force){if(!fon||!DB||!live)return;if(!force&&Date.now()-l
 function famStart(){
   if(!DB){famStatus('Family sharing is not switched on yet. Ask whoever set up this map to finish the setup.');return}
   const room=roomOk();if(!room){famStatus('Enter a room code with at least 4 letters or numbers, or tap “New code”.');return}
-  S.fam={name:$('famname').value.trim().slice(0,24),room};save();
+  S.fam={name:$('famname').value.trim().slice(0,24),room,auto:true};save();
   fon=true;$('famgo').textContent='Stop sharing';
   if(watchId===null)$('gps').click();
   try{fes&&fes.close();fes=new EventSource(`${DB}/rooms/${room}.json`);
@@ -618,11 +641,15 @@ function famStart(){
 }
 function famReset(){const was=fon||!!fes;try{fes&&fes.close()}catch(e){}fes=null;FAM={};fon=false;lastPush=0;$('famgo').disabled=false;$('famgo').textContent='Start sharing';
   famStatus('Connection reset.');draw();if(was)setTimeout(famStart,300)}
-function famStop(){fon=false;$('famgo').textContent='Start sharing';try{fes&&fes.close()}catch(e){}fes=null;FAM={};
+function famStop(){fon=false;S.fam.auto=false;save();$('famgo').textContent='Start sharing';try{fes&&fes.close()}catch(e){}fes=null;FAM={};
   if(DB&&S.fam.room)fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'DELETE',keepalive:true}).catch(()=>{});
   famStatus('Sharing is off. Your dot is removed from the room.');draw()}
 $('famname').value=(S.fam&&S.fam.name)||'';$('famcode').value=(S.fam&&S.fam.room)||'';
 $('famgo').onclick=()=>fon?famStop():famStart();
+function askJoin(){$('jtext').textContent=`Room ${S.fam.room}. Type your family name and you'll see each other live on the map.`;$('jname').value=S.fam.name||'';$('join').hidden=false;setTimeout(()=>$('jname').focus(),50)}
+$('jgo').onclick=()=>{const n=$('jname').value.trim();if(!n){$('jname').focus();return}$('famname').value=n;$('famcode').value=S.fam.room;$('join').hidden=true;S.fam.auto=true;famStart()};
+$('jno').onclick=()=>{$('join').hidden=true};
+setTimeout(()=>{if(!S.fam||!S.fam.room||!DB)return;if(S.fam.name&&S.fam.auto){famStart();return}if(JOINLINK)askJoin()},700);
 $('famreset').onclick=famReset;
 $('famnew').onclick=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];$('famcode').value=c;if(fon){famStop()}famStatus('New code ready. Tap “Start sharing”, then “Share link”.')};
 $('famlink').onclick=async()=>{const room=roomOk();if(!room){famStatus('Enter a room code first, or tap “New code”.');return}
@@ -632,6 +659,25 @@ $('famlink').onclick=async()=>{const room=roomOk();if(!room){famStatus('Enter a 
 document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.famfind;if(k&&FAM[k]){follow=false;focusOn(project(FAM[k].lat,FAM[k].lng))}});
 addEventListener('pagehide',()=>{if(fon&&DB)fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'DELETE',keepalive:true}).catch(()=>{})});
 setInterval(()=>{if(fon)famList()},30000);
+
+// ---- tap anything on the village map ----
+$('hits').innerHTML=WCS.map(w=>`<button class="hit w" data-tap="${w.id}" style="${pos(w)}" aria-label="${esc(w.name)}"></button>`).join('')+SPOTS.map(p=>`<button class="hit" data-tap="${p.id}" style="${pos(p)}" aria-label="${esc(p.name)}"></button>`).join('');
+const dirLL=g=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+g.lat.toFixed(6)+','+g.lng.toFixed(6);
+function sheet(id){
+  const w=WCS.find(x=>x.id===id),me=here();let h;
+  if(w){const dist=me?`${meters(d(me,w))} m away, about ${mins(d(me,w))} min · `:'';
+    h=`<div class="sh"><div class="wcico">WC</div><div><div class="nm">${esc(w.name)}</div><div class="meta">${dist}${w.ct?'Change table and accessible stalls':'Washroom'}</div></div><button class="x" data-close="1" aria-label="Close">✕</button></div>
+    <div class="acts" style="margin-top:12px"><a class="btn dir" style="flex:1" href="${w.q?gmaps(w.q):dirLL(unproject(w.x,w.y))}" target="_blank" rel="noopener">Get directions</a></div>`;
+    hot=w.id;sel=null}
+  else{const p=BY[id];if(!p)return;const on=S.picks.includes(id),sg=SUG.find(x=>x[0]===id),dist=me?` · ${meters(d(me,p))} m away`:'';
+    h=`<div class="sh">${photo(id,sg&&sg[1])}<div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}${dist}</div>${tag(p.h)}<p class="meta" style="margin:6px 0 0">${esc(sg?sg[2]:(NOTES[p.h]||'Photo spot.'))}</p></div><button class="x" data-close="1" aria-label="Close">✕</button></div>
+    <div class="acts" style="margin-top:12px"><a class="btn dir" style="flex:1" href="${dirTo(p)}" target="_blank" rel="noopener">Get directions</a>${p.cat==='B'?'':`<button data-pick="${id}" class="${on?'ate on':''}" style="flex:1">${on?'On route ✓':'+ Add to route'}</button>`}</div>`;
+    sel=p;hot=null}
+  $('sheet').innerHTML=h;$('sheet').hidden=false;$('sheet').dataset.id=id;drawMap(plan());
+}
+$('hits').addEventListener('click',e=>{const b=e.target.closest('[data-tap]');if(!b||hereMode)return;e.stopPropagation();sheet(b.dataset.tap)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')){$('sheet').hidden=true;sel=null;hot=null;drawMap(plan())}
+  else if(!$('sheet').hidden&&e.target.closest('[data-pick]')&&e.target.closest('#sheet'))setTimeout(()=>sheet($('sheet').dataset.id),0)});
 
 // ---- city map (Leaflet + OpenStreetMap) with the village map laid on top ----
 let view='v',LM=null,cityLayer=null,autoSwitched=false;
@@ -706,7 +752,7 @@ loadPhotos();
 sizeMap();draw();
 requestAnimationFrame(()=>focusOn(MID,false));
 addEventListener('resize',()=>{const h=getH();sizeMap();focusOn(MID,false)});
-if(!S.tour2)setTimeout(tourStart,400);
+if(!S.tour2)setTimeout(()=>{if($('join').hidden)tourStart();else{const t=setInterval(()=>{if($('join').hidden){clearInterval(t);tourStart()}},500)}},900);
 }
 </script>
 </body>
