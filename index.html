@@ -358,6 +358,9 @@ button:disabled{opacity:.35;cursor:default}
 .toplist .why,.toplist .src{display:none}
 
 .try .pr.nl{display:none}
+.fintro{margin:2px 0 12px;font-size:15px;line-height:1.4;color:var(--ink)}
+#famgo{flex:1 1 100%;padding:14px;font-size:16px}
+#fampanel .fset{grid-template-columns:1fr!important;display:grid}
 </style>
 </head>
 <body>
@@ -378,7 +381,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=31" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=32" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -448,7 +451,7 @@ button:disabled{opacity:.35;cursor:default}
       <p class="foot" style="padding:0">Drop-off: Trinity St at Mill St · <a href="https://clicknpark.com/parking-toronto/distillery-winter-village" target="_blank" rel="noopener">Reserve a spot</a></p>
     </div>
 
-    <p class="foot">Version 31 · <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">Version 32 · <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
@@ -458,19 +461,20 @@ button:disabled{opacity:.35;cursor:default}
 <div class="fm" id="fammodal" hidden><div class="fmbox">
     <div class="panel" id="fampanel">
       <div class="rh"><h2>👪 Family sharing</h2><div style="display:flex;gap:6px"><button id="famreset" class="sm" style="background:var(--card);color:var(--acc)">↻ Reconnect</button><button class="x" id="famclose" aria-label="Close">✕</button></div></div>
-      <div class="seg" id="roomseg"><button data-room="SNOW7K4Q">Dec 4 Room</button><button data-room="SNOW6DEC">Dec 6 Room</button></div>
+      <p class="fintro">Share your location so others can see where you are, in the village and anywhere in the GTA.</p>
+      <div class="seg" id="roomseg"><button data-room="SNOW7K4Q">Dec 4</button><button data-room="SNOW6DEC">Dec 6</button></div>
       <div class="fset">
         <label>Your name<input type="text" id="famname" maxlength="24" placeholder="e.g. Hassan" autocomplete="off"></label>
-        <label>Room code<input type="text" id="famcode" maxlength="12" placeholder="e.g. SNOW42" autocomplete="off"></label>
+        <label hidden>Room code<input type="text" id="famcode" maxlength="12" placeholder="e.g. SNOW42" autocomplete="off"></label>
       </div>
-      <div class="frow"><button class="pri" id="famgo">Start sharing</button><button id="famlink">Share link</button><button id="famnew">New code</button></div>
-      <p class="fstat" id="famstat">Pick a room, then Start sharing.</p>
+      <div class="frow"><button class="pri" id="famgo">Share my location</button><button id="famlink">Invite</button><button id="famnew" hidden>New code</button></div>
+      <p class="fstat" id="famstat"></p>
       <ul class="list" id="famlist" style="margin-top:10px"></ul>
     </div>
 </div></div>
-<div class="jn" id="join" hidden><div class="box"><h3>Join the family map</h3><p class="meta" style="margin:0" id="jtext"></p>
+<div class="jn" id="join" hidden><div class="box"><h3>Family sharing</h3><p class="meta" style="margin:0" id="jtext"></p>
   <input type="text" id="jname" maxlength="24" placeholder="Your name, e.g. Hassan" autocomplete="off">
-  <button class="pri" id="jgo">Join and share my location</button><button class="ghost" id="jno" style="margin-top:6px">Not now</button></div></div>
+  <button class="pri" id="jgo">Share my location</button><button class="ghost" id="jno" style="margin-top:6px">Not now</button></div></div>
 <div class="tour" id="tour" hidden>
   <div class="spot" id="spot"></div>
   <div class="tip" id="tip" role="dialog" aria-live="polite">
@@ -484,7 +488,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=31;
+const M=0.35, WALK=50, VER=32;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -944,6 +948,7 @@ async function famPush(force){if(!fon||!DB||!live)return;if(!force&&Date.now()-l
     if(r.status===401||r.status===403)famStatus('The database is refusing updates. In Firebase, open Realtime Database › Rules, paste the rules again and tap Publish.')}catch(e){}}
 function famStart(){
   if(!DB){famStatus('Family sharing is not switched on yet. Ask whoever set up this map to finish the setup.');return}
+  if(!$('famname').value.trim()){$('famname').focus();famStatus('Type your name first.');return}
   const room=roomOk();if(!room){famStatus('Enter a room code with at least 4 letters or numbers, or tap “New code”.');return}
   S.fam={name:$('famname').value.trim().slice(0,24),room,auto:true};save();
   fon=true;$('famgo').textContent='Stop sharing';
@@ -960,14 +965,16 @@ function famStart(){
   }catch(e){famStatus('Could not connect. Check your internet.')}
   famPush(true);draw();
 }
-function famReset(){const was=fon||!!fes;try{fes&&fes.close()}catch(e){}fes=null;FAM={};fon=false;lastPush=0;$('famgo').disabled=false;$('famgo').textContent='Start sharing';
+function famReset(){const was=fon||!!fes;try{fes&&fes.close()}catch(e){}fes=null;FAM={};fon=false;lastPush=0;$('famgo').disabled=false;$('famgo').textContent='Share my location';
   famStatus('Connection reset.');draw();if(was)setTimeout(famStart,300)}
-function famStop(){fon=false;S.fam.auto=false;save();$('famgo').textContent='Start sharing';try{fes&&fes.close()}catch(e){}fes=null;FAM={};
+function famStop(){fon=false;S.fam.auto=false;save();$('famgo').textContent='Share my location';try{fes&&fes.close()}catch(e){}fes=null;FAM={};
   if(DB&&S.fam.room)fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'DELETE',keepalive:true}).catch(()=>{});
   famStatus('Sharing is off. Your dot is removed from the room.');draw()}
-$('famname').value=(S.fam&&S.fam.name)||'';$('famcode').value=(S.fam&&S.fam.room)||'';
+$('famname').value=(S.fam&&S.fam.name)||'';$('famcode').value=(S.fam&&S.fam.room)||'SNOW7K4Q';
 $('famgo').onclick=()=>fon?famStop():famStart();
-function askJoin(){$('jtext').textContent=`Room ${S.fam.room}. Type your name and you'll see each other live on the map.`;$('jname').value=S.fam.name||'';$('join').hidden=false;setTimeout(()=>$('jname').focus(),50)}
+$('famname').addEventListener('keydown',e=>{if(e.key==='Enter'&&!fon)famStart()});
+$('jname').addEventListener('keydown',e=>{if(e.key==='Enter')$('jgo').click()});
+function askJoin(){$('jtext').textContent='Share your location so others can see where you are, in the village and anywhere in the GTA.';$('jname').value=S.fam.name||'';$('join').hidden=false;setTimeout(()=>$('jname').focus(),50)}
 $('jgo').onclick=()=>{const n=$('jname').value.trim();if(!n){$('jname').focus();return}$('famname').value=n;$('famcode').value=S.fam.room;roomSeg();$('join').hidden=true;S.fam.auto=true;famStart()};
 $('jno').onclick=()=>{$('join').hidden=true};
 setTimeout(()=>{if(!S.fam||!S.fam.room||!DB)return;if(S.fam.name&&S.fam.auto){famStart();return}if(JOINLINK)askJoin()},700);
@@ -976,7 +983,7 @@ function roomSeg(){const c=$('famcode').value.trim().toUpperCase();document.quer
 $('famcode').addEventListener('input',roomSeg);roomSeg();
 $('roomseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=b.dataset.room;if(r===(fon&&S.fam.room))return;
   const was=fon;if(fon)famStop();$('famcode').value=r;S.fam.room=r;save();roomSeg();
-  if(was||$('famname').value.trim()){famStart()}else famStatus(b.textContent+' selected. Type your name and tap “Start sharing”.')};
+  if(was||$('famname').value.trim()){famStart()}else famStatus('');$('famname').focus()};
 $('famnew').onclick=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];$('famcode').value=c;roomSeg();if(fon){famStop()}famStatus('New code ready. Tap “Start sharing”, then “Share link”.')};
 $('famlink').onclick=async()=>{const room=roomOk();if(!room){famStatus('Enter a room code first, or tap “New code”.');return}
   const url=location.origin+location.pathname+'?room='+room+'&v='+VER;
