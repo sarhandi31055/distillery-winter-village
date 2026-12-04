@@ -16,6 +16,16 @@
 [hidden]{display:none!important}
 html,body{background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px #0002;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:10px;font-size:11.5px;font-weight:600;color:var(--mut,#667);text-decoration:none;min-height:48px;justify-content:center}
+.tabbar a span{font-size:20px;line-height:1}
+.tabbar a.on{color:var(--acc);background:var(--soft)}
+.tabbar a[hidden]{display:none}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+#mapsec,.panel{scroll-margin-top:12px}
+@media(min-width:960px){.tabbar{position:sticky;top:0;bottom:auto;justify-content:center;gap:6px;border-top:0;border-bottom:1px solid var(--line);box-shadow:0 4px 16px #0001;padding:6px}
+ .tabbar a{flex:0 0 auto;flex-direction:row;gap:6px;font-size:14px;padding:8px 16px;min-height:0}.tabbar a span{font-size:16px}
+ body{padding-bottom:0}.left{top:70px!important}#mapsec,.panel{scroll-margin-top:72px}}
 .snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 2px #8ab;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
@@ -137,7 +147,7 @@ input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(
 .sug button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .try{font-size:13px;margin:4px 0 2px}.try .pr{display:inline-block;font-weight:700;color:var(--acc);white-space:nowrap}.try .pr.nl{font-weight:500;color:var(--mut,#778)}
 .lgr{display:flex;gap:10px;align-items:center;min-width:0}.lth{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:var(--soft)}
-.toplist .ph{border-radius:10px;overflow:hidden;margin-bottom:8px;max-height:170px;font-size:40px}
+.toplist .ph{border-radius:10px;overflow:hidden;margin-bottom:8px;aspect-ratio:auto;height:150px;width:100%;font-size:40px}
 .toplist{list-style:none;margin:0;padding:0;counter-reset:t}
 .toplist li{counter-increment:t;display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .toplist li:first-child{border-top:0}
@@ -221,14 +231,21 @@ button:disabled{opacity:.35;cursor:default}
   <button class="howbtn" id="how">How to use</button>
 </header>
 
+<nav class="tabbar" id="tabbar" aria-label="Jump to section">
+  <a href="#mapsec" data-sec="mapsec"><span>📍</span>Map</a>
+  <a href="#routepanel" data-sec="routepanel"><span>🗺️</span>Route</a>
+  <a href="#sugpanel" data-sec="sugpanel" id="tabhalal"><span>🌙</span>Halal</a>
+  <a href="#toppanel" data-sec="toppanel"><span>⭐</span>Top 10</a>
+  <a href="#legendpanel" data-sec="legendpanel"><span>🏠</span>Cabins</a>
+</nav>
 <main class="wrapall">
  <div class="grid">
-  <section class="left">
+  <section class="left" id="mapsec">
     <div class="seg" role="tablist"><button id="tabv" class="on" role="tab">Village map</button><button id="tabc" role="tab">City map</button></div>
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=15" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=16" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -295,7 +312,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 15, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 16, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </section>
  </div>
 </main>
@@ -317,7 +334,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=15;
+const M=0.35, WALK=50, VER=16;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -564,10 +581,21 @@ function drawTop(){
   $('toplist').innerHTML=TOP[topTab].map(([id,ord,why,src,lab])=>{const p=BY[id];if(!p)return'';const on=S.picks.includes(id);
     const cls={'Halal':'tH','Halal items':'tH','No meat':'tN','Seafood':'tN','Ask':'tA','Not halal':'tX'}[lab]||'tA';
     return `<li><div>${photo(id)}<div class="nm">${esc(p.name)} <span class="meta">· ${p.food?'Cabin '+p.id:'Photo op '+p.id}</span> <span class="tag ${cls}">${lab}</span></div>
-    <div class="ord">Order: ${esc(ord)}</div>${ITEM[id]?`<div class="try"><span class="pr">${esc(ITEM[id][1])}</span></div>`:''}<div class="why">${esc(why)}</div>
+    <div class="ord">Order: ${esc(ord)}</div><div class="why">${esc(why)}</div>
     <div class="src">Source: ${src.split(',').map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(', ')}</div>
     <div class="acts"><button data-show="${id}">Map</button><button data-pick="${id}" class="${on?'on':''}">${on?'On route ✓':'+ Route'}</button><a class="btn" href="${dirTo(p)}" target="_blank" rel="noopener">Directions</a></div></div></li>`}).join('')}
 $('topseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;topTab=b.dataset.top;drawTop()};
+
+// ---- tab bar ----
+(()=>{const tabs=[...document.querySelectorAll('#tabbar a')];
+  const vis=()=>tabs.filter(a=>{const el=$(a.dataset.sec);a.hidden=!el||el.hidden;return !a.hidden});
+  tabs.forEach(a=>a.onclick=e=>{e.preventDefault();const el=$(a.dataset.sec);if(!el)return;
+    if(a.dataset.sec==='mapsec'&&innerWidth>=960)scrollTo({top:0,behavior:'smooth'});else el.scrollIntoView({behavior:'smooth',block:'start'})});
+  const mark=()=>{const v=vis();let cur=v[0];const y=innerWidth>=960?90:innerHeight*0.35;
+    if(innerWidth>=960&&scrollY<40){cur=v[0]}else for(const a of v){const r=$(a.dataset.sec).getBoundingClientRect();if(r.top<=y)cur=a}
+    if(innerWidth>=960&&cur&&cur.dataset.sec==='mapsec'&&v[1]&&$(v[1].dataset.sec).getBoundingClientRect().top<=y)cur=v[1];
+    tabs.forEach(a=>a.classList.toggle('on',a===cur))};
+  addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);setInterval(()=>{vis();mark()},1500);mark()})();
 
 // ---- map size, zoom, pinch ----
 const W=$('wrap'),MI=$('mapin');
