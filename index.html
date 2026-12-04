@@ -218,7 +218,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=11" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=12" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -276,7 +276,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 11, Dec 4.</p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 12, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </section>
  </div>
 </main>
@@ -298,7 +298,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=11;
+const M=0.35, WALK=50, VER=12;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -761,9 +761,9 @@ const GROUPS=[
  {d:38,parts:[['adult','x','h','S'],['adult','C','H','s'],['kid','c','h','S']],who:'family'},
  {d:26,parts:[['adult','c','h','s'],['pram','C']],who:'stroller'},
  {d:30,parts:[['kid','x','H','s']],who:'kid'}];
-const FOOD=["WuBaEats' Island Bao is unreal!","Halal wagyu at Stick Shift Robata 🤤","Sushi tacos at Japan Taco, soft-shell crab!","Real Empanada is halal-certified, grab two","Santa Spuds: a potato on a stick?! Yes.","Chocoberry strawberries are dangerous","Churros first, questions later","That crème brûlée crêpe though…","Monkey Bread at cabin 18, trust me","Fish pakora at Chef's Lane is so good","Stroopwafels are warm and gooey!","Okay, the Yorkie Burrito is SO good"];
-const FUN=["Oh my god, so expensive!","Oh my god… so expensive 😭","$30 for skewers? …worth it","Polaroid by the big tree!","One more hot chocolate…","Is it cold or is it just me?","Where did Dad go?","Cotton candy art?! Mom, please!"];
-const STROL=["Diaper emergency button saved us 😅","Stroller traffic jam on Trinity St","Nap time = churro time","She loves the lights!"];
+const FOOD=["The halal jerk chicken bao is fire 🔥","Wagyu sando from Stick Shift, halal! Life is good","Chocolate-dipped strawberries for the win","Mini pancakes with Nutella, say less","That Basque cheesecake is so creamy","Cotton candy shaped like a flower?! Art.","Corn-crust empanadas, crunchy and halal","Sushi taco in December, why not","WuBaEats' Island Bao is unreal!","Halal wagyu at Stick Shift Robata 🤤","Sushi tacos at Japan Taco, soft-shell crab!","Real Empanada is halal-certified, grab two","Santa Spuds: a potato on a stick?! Yes.","Chocoberry strawberries are dangerous","Churros first, questions later","That crème brûlée crêpe though…","Monkey Bread at cabin 18, trust me","Fish pakora at Chef's Lane is so good","Stroopwafels are warm and gooey!","Okay, the Yorkie Burrito is SO good"];
+const FUN=["My wallet is crying but my stomach is happy","I came for the lights, I stayed for the churros","Who knew a potato on a stick could be this good?","Every cabin smells better than the last one","Bro, the line is long but the bao is worth it","I said ONE dessert… this is my fourth","Did we just walk past the same cabin twice?","My fingers are frozen but this hot chocolate fixes everything","Selfie with the big tree, then food. In that order.","Oh my god, so expensive!","Oh my god… so expensive 😭","$30 for skewers? …worth it","Polaroid by the big tree!","One more hot chocolate…","Is it cold or is it just me?","Where did Dad go?","Cotton candy art?! Mom, please!"];
+const STROL=["Baby fell asleep, quick, find the churros!","Stroller parking is my new cardio","She grabbed my crêpe. She has good taste.","Diaper emergency button saved us 😅","Stroller traffic jam on Trinity St","Nap time = churro time","She loves the lights!"];
 const el=$('walkers');const px=innerWidth<600?3:4;
 el.innerHTML=GROUPS.map((g,i)=>`<div class="wk" style="--d:${g.d}s;--dl:-${(i*g.d/GROUPS.length*1.7)%g.d}s;--x0:${60+i*150}px"><div class="bub"></div>${g.parts.map(([k,c,h,sk])=>k==='pram'?pram(c,px):person(k,c,h,sk,px)).join('')}</div>`).join('');
 const setW=()=>el.style.setProperty('--W',(el.clientWidth+40)+'px');setW();addEventListener('resize',setW);
@@ -776,6 +776,15 @@ function say(){const ws=[...document.querySelectorAll('.wk')],W=el.clientWidth;
   const b=w.querySelector('.bub');b.textContent=line;b.style.left='-6px';const x=w.getBoundingClientRect().left-el.getBoundingClientRect().left,bw=b.offsetWidth;if(x+bw+50>W)b.style.left=Math.max(-x+4,W-x-bw-50)+'px';b.classList.add('on');setTimeout(()=>b.classList.remove('on'),3200)}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(say,1200);setInterval(say,2600)}
 }
+
+// ---- always get the latest version ----
+async function hardReset(){try{if('serviceWorker' in navigator){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}}catch(e){}
+  try{if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
+  location.replace(location.pathname+'?v='+Date.now())}
+$('hardreset').onclick=hardReset;
+fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.v>VER){let tried='';try{tried=sessionStorage.getItem('dwv-upd')||''}catch(e){}
+  if(tried!==String(j.v)){try{sessionStorage.setItem('dwv-upd',String(j.v))}catch(e){}location.replace(location.pathname+'?v='+j.v+'.'+Date.now())}
+  else $('hint').textContent='A newer version exists. Tap “Get latest version” at the bottom.'}}).catch(()=>{});
 
 // ---- light / dark mode: follows the phone until you pick one ----
 function applyTheme(){const t=S.theme||'auto';document.documentElement.style.colorScheme=t==='auto'?'':t;const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('theme').textContent=dk?'☀ Light':'☾ Dark';$('theme').title=t==='auto'?'Following your phone':t==='light'?'Light mode':'Dark mode'}
