@@ -1,0 +1,287 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>Distillery Winter Village Map</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f4f6f8,#1c2025);--line:light-dark(#d9dee4,#2e343b);--ink:light-dark(#14181d,#eef1f4);--dim:light-dark(#5b6570,#9aa4ae);--acc:light-dark(#0b63ce,#5aa2ff);--accink:#fff;--ok:light-dark(#137a3c,#4cc27a);--warn:light-dark(#9a5b00,#f0b45a)}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:900px;margin:0 auto}
+h1{font:700 24px/1.2 inherit;margin:2px 0 0}
+.sub{color:var(--dim);font-size:14px;margin:0 0 10px}
+h2{font-size:19px;margin:24px 0 8px}
+.mapwrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#cfe3f3;height:calc(var(--h) + 2px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mapin{position:relative;height:var(--h);width:calc(var(--h)*2.6157)}
+.mapin img{position:absolute;inset:0;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
+.mapin svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mk{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font:700 12px/1 inherit;pointer-events:none}
+.stop{width:26px;height:26px;background:#0b63ce;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.stop.done{background:#6b7480}
+.stop.next{width:32px;height:32px;font-size:15px;background:#d4380d}
+.stop.maybe{width:22px;height:22px;background:#fff;color:#0b63ce;border:2px dashed #0b63ce;font-size:11px}
+.wc{width:30px;height:30px;background:#fff;color:#14181d;border:2px solid #14181d;font-size:15px}
+.wc.hot{background:#137a3c;border-color:#fff;color:#fff;width:38px;height:38px}
+.me{width:20px;height:20px;background:#6b7480;border:3px solid #fff;box-shadow:0 1px 4px #0006}
+.me.live{background:#1a73e8}
+.acc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#1a73e822;border:1px solid #1a73e866;pointer-events:none}
+button,.btn{font:600 15px/1.1 inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active,.btn:active{opacity:.8}
+button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gps{width:100%;margin-top:8px;min-height:50px;font-size:16px;background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.gps.on{background:var(--panel);color:var(--acc)}
+.mapbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mapbar #here{flex:1 1 auto}
+.here.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.hint{font-size:14px;color:var(--acc);margin:6px 2px 0;min-height:1em}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.big button{min-height:64px;font-size:16px;flex-direction:column;gap:3px;padding:8px}
+.big small{font-weight:400;font-size:13px;opacity:.85}
+.bwc{background:#137a3c;color:#fff;border-color:#137a3c}
+.bnext{background:#d4380d;color:#fff;border-color:#d4380d}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.it{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.it.isnext{border:2px solid #d4380d}
+.it.isdone{opacity:.6}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.n{width:30px;height:30px;border-radius:50%;background:#0b63ce;color:#fff;display:grid;place-items:center;font-weight:700}
+.isnext .n{background:#d4380d}
+.isdone .n{background:#6b7480}
+.nm{font-weight:600;line-height:1.25}
+.meta{font-size:13px;color:var(--dim)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts button{min-height:40px;font-size:14px;padding:0 12px}
+.ate.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pol.on{color:var(--ok);border-color:var(--ok)}
+.polnag{margin-top:8px;font-size:14px;color:var(--warn)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--dim);font-size:14px;min-height:32px;display:flex;align-items:center}
+.score{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:6px}
+.dots{display:flex;gap:6px}
+.dots button{width:40px;min-height:36px;padding:0;font-size:14px}
+.dots button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:6px;margin-top:10px;max-height:60vh;overflow:auto}
+.pk{justify-content:flex-start;text-align:left;font-weight:400;min-height:44px;padding:6px 10px}
+.pk.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+.pk i{font-style:normal;color:var(--dim);margin-left:auto;padding-left:8px;white-space:nowrap}
+.empty{color:var(--dim);border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center}
+.foot{color:var(--dim);font-size:13px;margin:22px 0 30px}
+.tot{font-size:14px;color:var(--dim);margin:0 0 8px}
+</style>
+</head><body>
+
+<div class="band">
+  <h1>Distillery Winter Village</h1>
+  <p class="sub">Cabins open 11 AM to 9 PM Mon to Thu and Sun, 11 AM to 10 PM Fri and Sat.</p>
+
+  <div class="mapwrap" id="wrap" style="--h:360px">
+    <div class="mapin" id="mapin">
+      <img src="map.jpg" alt="Official Distillery Winter Village map" id="mapimg">
+      <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
+      <div id="marks"></div>
+    </div>
+  </div>
+  <button class="gps" id="gps">Show my location</button>
+  <div class="mapbar">
+    <button class="here" id="here">Correct my position</button>
+    <button id="zout" aria-label="Zoom out">−</button>
+    <button id="zin" aria-label="Zoom in">+</button>
+    <button id="center">Find me</button>
+  </div>
+  <p class="hint" id="hint"></p>
+
+  <div class="big">
+    <button class="bwc" id="bwc">Nearest change table<small id="wcsub">2 public washrooms</small></button>
+    <button class="bnext" id="bnext">Next food stop<small id="nextsub">add stops below</small></button>
+  </div>
+  <div id="out"></div>
+
+  <h2>Food route</h2>
+  <p class="tot" id="tot"></p>
+  <ul class="list" id="list"></ul>
+  <div id="maybe"></div>
+
+  <details id="addbox">
+    <summary>Add or remove stops</summary>
+    <input type="search" id="q" placeholder="Search cabins, e.g. churros, 59, poutine" autocomplete="off">
+    <div class="picker" id="picker"></div>
+  </details>
+
+  <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart (for example the Mill St gate and the big tree) make it accurate. Your stops, ratings and notes are saved on this phone only.</p>
+</div>
+
+<script>
+{
+// positions are on the official map, 1700 x 650 units; about 0.35 m per unit
+const M=0.35, WALK=50;
+const SPOTS=[
+[1,'Prince St. Pizza',200,168],[2,'WuBaEats',219,158],[3,"Craig's Cookies",202,212],[4,'Real Empanada',222,182],[5,'Carousel Bakery',240,170],[6,'Potato Bar',362,222],[7,'Japan Taco',383,231],[8,'Basque Cheesecake',470,248],[9,'Merry & Bright Bar',493,267],[10,'Brûléed Crêpe',518,222],[11,'Peacock Bakehouse',490,297],[12,'I Love Churros',508,303],[13,'Sweet Crumble',525,310],[15,'Santa Spuds',558,334],[16,'BOKU Patio',567,287],[17,'Hot Sake & Japanese Bites',660,348],[18,'Monkey Bread',680,310],[19,'Stroopwafel',698,314],[20,'Stick Shift Robata',718,362],[21,'Pierogi Miska',766,331],[22,'Donut Princess',766,355],[23,'Peppermint Patio',748,456],[25,'Sando Man!',853,488],[26,'Artisan Grilled Cheese',869,498],[27,"Balzac's Cabin",886,516],[29,'Dreamland Cotton Candy Art',809,331],[30,'Mini Pancakes',809,298],[31,'Chocoberry',809,273],[32,'Merry Matcha',809,232],[33,'Spirit of York Patio',811,172],[34,'Yorkie Burrito',811,149],[35,'The Canuck Tavern',941,167],[36,'Mercatino Di Eataly',869,218],[44,'The Whimsical Crispie Co',1014,240],[45,'The Drink of the Gods',1033,240],[46,'El Catrin Patio',1070,227],[47,'Bifana',1035,277],[48,'The SPORT Gallery Patio',1079,277],[49,'The Hot Cocoa Bar',1183,273],[50,'Tater Tot Wonderland',1220,273],[51,'Wurst Case Scenario',1268,273],[52,'Pretzel Häus',1395,271],[53,'La Belle Poutine',1418,271],[54,'Porky Donut',1459,271],[55,'Old Flame Brewing Co Patio',1484,290],[56,'Mousse Au Chocolat',1382,421],[57,'Winter Chicken Smokehouse Sandwich',1113,298],[58,'Cheesemaster Mac n Cheese',1113,314],[59,'Amritsari Fish Pakora',1113,331],[60,'Grilled Mortadella Skewers',1113,347],[61,'Swiss Raclette',1113,392],[62,"Grinch's Grill",1118,431],[63,'Thirsty Elf Bar',1118,447],[64,'Pure Spirits Smokehouse & Grill',1118,463],[65,'Jingle Bites & Brews',1186,386],[66,'Artisan Grilled Cheese (2)',1186,404],[67,'Naughty or Nice Bar',1157,448],[68,'Poutine Québécois',1184,474],
+['A','The Big Heart',179,110],['B','Immersive Nutcracker',437,265],['C','Pura Vida Chocolate Waterfall',585,320],['D',"Santa's Sleigh & Reindeer",786,418],['E',"Quince's Gingerbread Cabin",806,447],['F','Alley Press Newspaper',843,168],['G','Santa Mail',1500,226],['H',"Santa's Village",1528,226],['I','Silent Nite Disco',1378,320],['J','Harry Potter Photo Experience',946,485]
+].map(([id,name,x,y])=>({id:String(id),name,x,y,food:typeof id==='number'}));
+const BY=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
+const WCS=[
+{id:'wc1',name:'Washroom, 12 Case Goods Lane',x:1037,y:420,ct:true,q:'12 Case Goods Lane, Toronto, ON'},
+{id:'wc2',name:'Washroom, 24 Tank House Lane',x:1150,y:111,ct:true,q:'24 Tank House Lane, Toronto, ON'},
+{id:'wc3',name:'Washroom near Gristmill Lane',x:597,y:240,ct:false},
+{id:'wc4',name:'Washroom by the west elevator',x:276,y:291,ct:false}];
+const GATE={x:838,y:92};
+
+const KEY='dwv-raid-gps-v1';
+let S={picks:[],maybe:[],ate:{},pol:{},sc:{},me:null,cal:[]};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
+// a shared link like ?stops=34,19,25&extra=15,2 loads a list once
+{const u=new URLSearchParams(location.search),ok=v=>(v||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>x&&SPOTS.some(s=>s.id===x));
+ const a=ok(u.get('stops')),b=ok(u.get('extra'));
+ if(a.length||b.length){S.picks=[...new Set(S.picks.concat(a))];S.maybe=[...new Set((S.maybe||[]).concat(b))].filter(x=>!S.picks.includes(x));
+  try{localStorage.setItem(KEY,JSON.stringify(S));history.replaceState(null,'',location.pathname)}catch(e){}}}
+let hereMode=false, hot=null, live=null, acc=0, follow=true, watchId=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const meters=u=>Math.round(u*M/10)*10;
+const mins=u=>Math.max(1,Math.round(u*M/WALK));
+
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+
+// shortest loop: nearest neighbour then 2-opt, starting and ending at the start point
+function order(ids,start){
+  let rest=ids.map(i=>BY[i]).filter(Boolean),path=[],cur=start;
+  while(rest.length){let bi=0;rest.forEach((p,i)=>{if(d(cur,p)<d(cur,rest[bi]))bi=i});cur=rest.splice(bi,1)[0];path.push(cur)}
+  const len=p=>{let t=0,c=start;for(const q of p){t+=d(c,q);c=q}return t+d(c,start)};
+  let better=true;
+  while(better){better=false;for(let i=0;i<path.length-1;i++)for(let k=i+1;k<path.length;k++){const np=path.slice(0,i).concat(path.slice(i,k+1).reverse(),path.slice(k+1));if(len(np)+.01<len(path)){path=np;better=true}}}
+  return path;
+}
+function plan(){
+  const done=S.picks.filter(i=>S.ate[i]).map(i=>BY[i]).filter(Boolean);
+  const todo=S.picks.filter(i=>!S.ate[i]);
+  const start=S.me||(done.length?done[done.length-1]:GATE);
+  return {done,todo:order(todo,start),start};
+}
+
+function draw(){
+  const P=plan(), all=P.done.concat(P.todo), next=P.todo[0];
+  // route line through remaining stops
+  const pts=[P.start].concat(P.todo).map(p=>p.x+','+p.y).join(' ');
+  $('route').innerHTML=P.todo.length?`<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><polyline points="${pts}" fill="none" stroke="#0b63ce" stroke-width="5" stroke-dasharray="14 10" stroke-linejoin="round" stroke-linecap="round"/>`:'';
+  const pos=p=>`left:${p.x/17}%;top:${p.y/6.5}%`;
+  let h=WCS.map(w=>`<div class="mk wc${hot===w.id?' hot':''}" style="${pos(w)}">${w.ct?'WC':'wc'}</div>`).join('');
+  h+=all.map(p=>{const k=P.todo.indexOf(p),dn=k<0;return `<div class="mk stop${dn?' done':''}${p===next?' next':''}" style="${pos(p)}">${dn?'✓':k+1}</div>`}).join('');
+  h+=(S.maybe||[]).map(i=>BY[i]).filter(Boolean).map(p=>`<div class="mk stop maybe" style="${pos(p)}">B</div>`).join('');
+  if(S.me&&live&&acc){const r=acc/0.35;h+=`<div class="acc" style="${pos(S.me)};width:${r/8.5}%;height:${r/3.25}%"></div>`}
+  if(S.me)h+=`<div class="mk me${live?' live':''}" style="${pos(S.me)}"></div>`;
+  $('marks').innerHTML=h;
+  $('nextsub').textContent=next?`${next.name} · ${meters(d(P.start,next))} m`:(S.picks.length?'all done':'add stops below');
+  const tl=(()=>{let t=0,c=P.start;for(const q of P.todo){t+=d(c,q);c=q}return t})();
+  $('tot').textContent=S.picks.length?`${P.done.length} of ${S.picks.length} visited${P.todo.length?` · about ${meters(tl)} m left, ${mins(tl)} min of walking`:''}. The order updates from your location.`:'';
+  // list
+  $('list').innerHTML=S.picks.length?all.map(p=>{
+    const k=P.todo.indexOf(p),dn=k<0,sc=S.sc[p.id]||{};
+    const dots=(who,lab)=>`<span>${lab}</span><span class="dots">${[1,2,3,4,5].map(v=>`<button data-sc="${p.id}|${who}|${v}" class="${sc[who]==v?'on':''}" aria-label="${lab} ${v} of 5">${v}</button>`).join('')}</span>`;
+    return `<li class="it${dn?' isdone':''}${p===next?' isnext':''}" id="it-${p.id}">
+      <div class="top"><span class="n">${dn?'✓':k+1}</span><div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}</div></div>
+      <button data-show="${p.id}" aria-label="Show on map">Map</button></div>
+      ${dn&&!S.pol[p.id]?`<div class="polnag">Reminder: take a photo here.</div>`:''}
+      <div class="acts"><button class="ate${dn?' on':''}" data-ate="${p.id}">${dn?'Visited ✓':'Mark visited'}</button>
+      <button class="pol${S.pol[p.id]?' on':''}" data-pol="${p.id}">${S.pol[p.id]?'Photo taken ✓':'Photo'}</button></div>
+      <details><summary>Rating and notes (optional)${sc.s?` · ${sc.s+'/5'}`:''}</summary>
+      <div class="score">${dots('s','Rating')}</div>
+      <input type="text" data-note="${p.id}" placeholder="A note, if you want one" value="${esc(sc.note||'')}" style="margin-top:8px"></details></li>`}).join('')
+    :`<li class="empty">No stops yet. Open “Add or remove stops” below and tap the cabins you want. The route orders them into the shortest walking loop.</li>`;
+  const mb=(S.maybe||[]).map(i=>BY[i]).filter(Boolean);
+  $('maybe').innerHTML=mb.length?`<h2>If there's time</h2><ul class="list">${mb.map(p=>{const near=P.todo.length?P.todo.reduce((a,b)=>d(a,p)<d(b,p)?a:b):null;return `<li class="it"><div class="top"><span class="n" style="background:transparent;border:2px dashed var(--acc);color:var(--acc)">B</span><div><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id}${near?` · ${meters(d(near,p))} m from ${esc(near.name)}`:''}</div></div><button data-show="${p.id}" aria-label="Show on map">Map</button></div><div class="acts"><button data-promote="${p.id}">Add to route</button></div></li>`}).join('')}</ul>`:'';
+  drawPicker();
+}
+function drawPicker(){
+  const q=$('q').value.trim().toLowerCase();
+  $('picker').innerHTML=SPOTS.filter(s=>!q||s.name.toLowerCase().includes(q)||s.id.toLowerCase()===q).map(s=>`<button class="pk${S.picks.includes(s.id)?' on':''}" data-pick="${s.id}">${S.picks.includes(s.id)?'✓ ':''}${esc(s.name)}<i>${s.food?'#'+s.id:'photo '+s.id}</i></button>`).join('');
+}
+
+function focusOn(p){
+  const w=$('wrap'),m=$('mapin');
+  w.scrollTo({left:p.x/1700*m.clientWidth-w.clientWidth/2,top:p.y/650*m.clientHeight-w.clientHeight/2,behavior:'smooth'});
+}
+const gmaps=q=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent(q);
+
+$('bwc').onclick=()=>{
+  const from=S.me||plan().todo[0]||null;
+  const cts=WCS.filter(w=>w.ct).sort((a,b)=>from?d(from,a)-d(from,b):0);
+  const w=cts[0];hot=w.id;draw();focusOn(w);
+  $('wcsub').textContent=from?`${meters(d(from,w))} m, about ${mins(d(from,w))} min`:'turn on location for the closest';
+  $('out').innerHTML=`<div class="card"><b>${from?'Closest change table':'Change tables'}:</b> ${esc(w.name)}${from?` · about ${meters(d(from,w))} m from ${S.me?'you':'your next stop'}`:''}.<br><span class="meta">Other one: ${esc(cts[1].name)}${from?`, ${meters(d(from,cts[1]))} m`:''}. Both public washrooms have change tables and accessible stalls.</span>
+    <div class="row"><a class="btn bwc" href="${gmaps(w.q)}" target="_blank" rel="noopener">Directions in Google Maps</a><button id="wcother">Show the other one</button></div></div>`;
+  $('wcother').onclick=()=>{hot=cts[1].id;draw();focusOn(cts[1])};
+};
+$('bnext').onclick=()=>{const n=plan().todo[0];if(!n){$('addbox').open=true;$('q').focus();return}focusOn(n);const el=$('it-'+n.id);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),450)};
+$('here').onclick=()=>{hereMode=!hereMode;$('here').classList.toggle('on',hereMode);$('hint').textContent=hereMode?'Tap the map exactly where you are standing.':''};
+$('center').onclick=()=>{follow=true;if(S.me)focusOn(S.me);else{$('hint').textContent='Tap “Show my location”, or “Correct my position” and tap your spot.'}};
+$('wrap').addEventListener('touchstart',()=>{follow=false},{passive:true});
+$('mapin').addEventListener('click',e=>{
+  if(!hereMode)return;
+  const r=$('mapin').getBoundingClientRect();
+  const tap={x:Math.round((e.clientX-r.left)/r.width*1700),y:Math.round((e.clientY-r.top)/r.height*650)};
+  hereMode=false;$('here').classList.remove('on');
+  if(live&&acc<=45){S.cal=(S.cal||[]).filter(c=>Math.hypot(c.lat-live.lat,c.lng-live.lng)>0.00015).concat({lat:live.lat,lng:live.lng,x:tap.x,y:tap.y}).slice(-6);fit();S.me=project(live.lat,live.lng);
+    $('hint').textContent=`Position corrected (${S.cal.length} correction${S.cal.length>1?'s':''}). ${S.cal.length<2?'One more correction somewhere far from here makes it more accurate.':'Good to go.'}`;}
+  else{S.me=tap;$('hint').textContent=live?'GPS is fuzzy right now (±'+Math.round(acc)+' m), so I pinned you by hand.':'Pinned by hand. Route and change-table distances now start from you.';}
+  save();draw();
+});
+const Z=[300,360,460,600];
+const zoom=dir=>{const w=$('wrap'),cx=(w.scrollLeft+w.clientWidth/2)/$('mapin').clientWidth,cy=(w.scrollTop+w.clientHeight/2)/$('mapin').clientHeight;
+  const cur=parseInt(w.style.getPropertyValue('--h'));const i=Math.max(0,Math.min(Z.length-1,Z.indexOf(cur)+dir));w.style.setProperty('--h',Z[i]+'px');
+  w.scrollLeft=cx*$('mapin').clientWidth-w.clientWidth/2;w.scrollTop=cy*$('mapin').clientHeight-w.clientHeight/2};
+$('zin').onclick=()=>zoom(1);$('zout').onclick=()=>zoom(-1);
+$('q').addEventListener('input',drawPicker);
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.pick){const i=t.dataset.pick;S.picks=S.picks.includes(i)?S.picks.filter(x=>x!==i):S.picks.concat(i);save();draw();}
+  else if(t.dataset.ate){const i=t.dataset.ate;if(S.ate[i])delete S.ate[i];else{S.ate[i]=Date.now();}save();draw();if(S.ate[i]&&!S.pol[i]){const el=$('it-'+i);el&&el.scrollIntoView({behavior:'smooth',block:'center'})}}
+  else if(t.dataset.promote){const i=t.dataset.promote;S.maybe=(S.maybe||[]).filter(x=>x!==i);if(!S.picks.includes(i))S.picks=S.picks.concat(i);save();draw();}
+  else if(t.dataset.pol){const i=t.dataset.pol;S.pol[i]=!S.pol[i];save();draw();}
+  else if(t.dataset.show){hot=null;focusOn(BY[t.dataset.show]);}
+  else if(t.dataset.sc){const [i,who,v]=t.dataset.sc.split('|');const sc=Object.assign({},S.sc[i]);sc[who]=sc[who]==v?0:+v;S.sc[i]=sc;save();const op=t.closest('details');draw();const el=$('it-'+i);if(op&&el)el.querySelector('details').open=true;}
+});
+document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.note;if(i){S.sc[i]=Object.assign({},S.sc[i],{note:e.target.value.slice(0,200)});save();}});
+
+draw();
+// center the map on the village middle at load
+requestAnimationFrame(()=>{const w=$('wrap');w.scrollLeft=($('mapin').clientWidth-w.clientWidth)*0.45});
+
+// ---- live GPS -> map ----
+// Map is drawn on Toronto's street grid (rotated about 17 deg from true north) and squashed vertically.
+// Anchor: Tank House Lane at Cherry St. Estimate is refined by the user's "Fix my dot" taps.
+const A={lat:43.650575,lng:-79.357272,x:1595,y:282}, R=17*Math.PI/180;
+const toGrid=(lat,lng)=>{const E=(lng-A.lng)*111320*Math.cos(A.lat*Math.PI/180),N=(lat-A.lat)*110574;
+  return [E*Math.cos(R)+N*Math.sin(R), E*Math.sin(R)-N*Math.cos(R)]};
+const PRIOR={x:[A.x,1/0.27,0],y:[A.y,0,1/0.6]};
+let TH={x:PRIOR.x.slice(),y:PRIOR.y.slice()};
+function solve3(M,v){const m=M.map((r,i)=>r.concat(v[i]));for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(m[r][c])>Math.abs(m[p][c]))p=r;[m[c],m[p]]=[m[p],m[c]];
+  for(let r=0;r<3;r++)if(r!==c){const f=m[r][c]/m[c][c];for(let k=c;k<4;k++)m[r][k]-=f*m[c][k]}}return m.map((r,i)=>r[3]/r[i])}
+function fit(){const L=[1e-3,3e4,3e4];
+  ['x','y'].forEach(ax=>{const M=[[0,0,0],[0,0,0],[0,0,0]],v=[0,0,0],p=PRIOR[ax];
+    for(let k=0;k<3;k++){M[k][k]+=L[k];v[k]+=L[k]*p[k]}
+    (S.cal||[]).forEach(c=>{const g=toGrid(c.lat,c.lng),f=[1,g[0],g[1]];for(let a=0;a<3;a++){v[a]+=f[a]*c[ax];for(let b=0;b<3;b++)M[a][b]+=f[a]*f[b]}});
+    TH[ax]=solve3(M,v)})}
+function project(lat,lng){const g=toGrid(lat,lng);return {x:TH.x[0]+TH.x[1]*g[0]+TH.x[2]*g[1],y:TH.y[0]+TH.y[1]*g[0]+TH.y[2]*g[1]}}
+fit();
+$('gps').onclick=()=>{
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;live=null;$('gps').classList.remove('on');$('gps').textContent='Show my location';draw();return}
+  if(!navigator.geolocation){$('hint').textContent='This browser has no GPS. Use “Correct my position” to pin yourself.';return}
+  $('gps').textContent='Finding you…';follow=true;
+  watchId=navigator.geolocation.watchPosition(p=>{
+    live={lat:p.coords.latitude,lng:p.coords.longitude};acc=p.coords.accuracy||0;S.me=project(live.lat,live.lng);
+    const off=S.me.x<-150||S.me.x>1850||S.me.y<-150||S.me.y>800;
+    $('gps').classList.add('on');$('gps').textContent=off?`Location on · ${Math.round(Math.hypot(S.me.x-1000,(S.me.y-300)*1.6)*0.27/1000*10)/10} km from the village`:`Location on · accurate to ${Math.round(acc)} m · tap to turn off`;
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    draw();if(follow&&!off)focusOn(S.me);
+  },err=>{$('gps').classList.remove('on');$('gps').textContent='Show my location';watchId=null;
+    $('hint').textContent=err.code===1?'Location is blocked. iPhone: Settings › Privacy › Location Services › Safari Websites › While Using. Then try again.':'Could not get a GPS fix. Try again outside, or use “Correct my position”.'},
+  {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+};
+}
+</script>
+
+</body></html>
