@@ -80,6 +80,17 @@ h2{font-size:19px;margin:0 0 8px}
 .ate.on{background:var(--green);color:#fff;border-color:var(--green)}
 .pol.on{color:var(--green);border-color:var(--green)}
 .polnag{margin-top:8px;font-size:14px;color:var(--warn)}
+.addph{position:relative;overflow:hidden}
+.addph input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.thumb{display:flex;gap:10px;align-items:center;margin-top:8px}
+.thumb img{width:72px;height:72px;object-fit:cover;border:5px solid #fff;border-bottom-width:14px;box-shadow:0 2px 6px #0004;transform:rotate(-3deg);border-radius:2px}
+.polmk{position:absolute;transform:translate(-50%,-118%) rotate(-5deg);width:40px;height:46px;background:#fff;padding:3px 3px 9px;box-shadow:0 2px 6px #0007;pointer-events:none;border-radius:2px}
+.polmk img{width:100%;height:100%;object-fit:cover;display:block}
+.mem{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.memo{position:fixed;inset:0;z-index:25;background:#0b1825e6;display:grid;place-items:center;padding:16px;overflow:auto}
+.memo .box{background:var(--card);border-radius:16px;padding:14px;max-width:520px;width:100%}
+.memo img{width:100%;border-radius:8px;display:block}
+.memo .acts{justify-content:flex-end}
 details{margin-top:6px}
 summary{cursor:pointer;color:var(--dim);font-size:14px;min-height:32px;display:flex;align-items:center}
 .score{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
@@ -174,7 +185,7 @@ button:disabled{opacity:.35;cursor:default}
   <section class="left">
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=3" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=4" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
       </div>
@@ -202,6 +213,7 @@ button:disabled{opacity:.35;cursor:default}
       <div class="rh"><h2>Your food route</h2><button id="sugroute" class="sm">Suggested route</button></div>
       <p class="tot" id="tot"></p>
       <ul class="list" id="list"></ul>
+      <div class="mem" id="mem"></div>
       <div id="maybe"></div>
     </div>
 
@@ -219,7 +231,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops and notes stay on this phone only. Version 3, Dec 4.</p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Version 4, Dec 4.</p>
   </section>
  </div>
 </main>
@@ -339,6 +351,7 @@ function drawMap(P){
   const me=here();
   if(me&&live&&acc){const r=Math.min(acc,120)/0.35;h+=`<div class="acc" style="${pos(me)};width:${r/8.5}%;height:${r/3.25}%"></div>`}
   if(me)h+=`<div class="mk me${live?' live':''}" style="${pos(me)}"></div>`;
+  h+=Object.keys(PHO).filter(i=>BY[i]).map(i=>`<div class="polmk" style="${pos(BY[i])}"><img src="${PHO[i]}" alt=""></div>`).join('');
   if(sel)h+=`<div class="mk sel" style="${pos(sel)}">${esc((sel.food?sel.id+' · ':'')+sel.name)}</div>`;
   $('marks').innerHTML=h;
 }
@@ -353,9 +366,10 @@ function draw(){
     return `<li class="it${dn?' isdone':''}${p===next?' isnext':''}" id="it-${p.id}">
       <div class="top"><span class="n">${dn?'✓':k+1}</span><div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}</div></div>
       <button data-show="${p.id}">Map</button></div>
-      ${dn&&!S.pol[p.id]?`<div class="polnag">Reminder: take a photo here.</div>`:''}
+      ${dn&&!PHO[p.id]&&!S.pol[p.id]?`<div class="polnag">Reminder: take a photo here.</div>`:''}
+      ${PHO[p.id]?`<div class="thumb"><img src="${PHO[p.id]}" alt="Your photo at ${esc(p.name)}"><span class="meta">Pinned on the map</span></div>`:''}
       <div class="acts"><button class="ate${dn?' on':''}" data-ate="${p.id}">${dn?'Visited ✓':'Mark visited'}</button>
-      <button class="pol${S.pol[p.id]?' on':''}" data-pol="${p.id}">${S.pol[p.id]?'Photo taken ✓':'Photo'}</button>
+      <label class="btn addph${PHO[p.id]?' pol on':''}">${PHO[p.id]?'Change photo':'Add photo'}<input type="file" accept="image/*" data-photo="${p.id}"></label>
       ${dn?'':`<a class="btn dir" href="${dirTo(p)}" target="_blank" rel="noopener">Get directions</a>`}
       ${dn?'':`<button data-mv="${p.id}|-1" aria-label="Move up" ${k===0?'disabled':''}>↑</button><button data-mv="${p.id}|1" aria-label="Move down" ${k===P.todo.length-1?'disabled':''}>↓</button>`}
       <button data-pick="${p.id}">Remove</button></div>
@@ -366,6 +380,7 @@ function draw(){
   const mb=(S.maybe||[]).map(i=>BY[i]).filter(Boolean);
   $('maybe').innerHTML=mb.length?`<h2 style="margin-top:16px">If there's time</h2><ul class="list">${mb.map(p=>{const near=P.todo.length?P.todo.reduce((a,b)=>d(a,p)<d(b,p)?a:b):null;return `<li class="it"><div class="top"><span class="n" style="background:transparent;border:2px dashed var(--acc);color:var(--acc)">B</span><div><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id}${near?` · ${meters(d(near,p))} m from ${esc(near.name)}`:''}</div></div><button data-show="${p.id}">Map</button></div><div class="acts"><button data-promote="${p.id}">Add to route</button></div></li>`}).join('')}</ul>`:'';
   $('sugroute').hidden=!S.manual;
+  if(typeof drawMem==='function')drawMem();
   $('sugpanel').hidden=!S.suggest;
   if(S.suggest)$('sugs').innerHTML=SUG.map(([id,em,txt,img])=>{const p=BY[id],on=S.picks.includes(id);
     return `<div class="sug">${photo(id,em)}<div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
@@ -435,7 +450,7 @@ const TOUR=[
 ['here','Correct my position','If the dot looks a little off, tap this, then tap where you are really standing. Two corrections in different spots make it accurate.'],
 ['bwc','Diaper emergency','One tap finds the closest public washroom with a change table and gives you walking directions.'],
 ['bnext','Next food stop','Shows your next stop on the map and how far away it is.'],
-['routepanel','Your food route','Your stops, in the shortest walking loop. Use ↑ ↓ to change the order, “Suggested route” to reset it, and “Get directions” to walk to one stop right now.'],
+['routepanel','Your food route','Your stops, in the shortest walking loop. Use ↑ ↓ to change the order and “Get directions” to walk to one stop. Tap “Add photo” at each stop to pin your picture on the map, then make a memory card at the end.'],
 ['legendpanel','All cabins','Every cabin on the map, grouped by type. Tap a row to see its photo, halal info, and buttons for Map, + Route and Directions.'],
 ['how','How to use','Open this tour again any time from here.']];
 let ti=0;
@@ -478,7 +493,6 @@ document.addEventListener('click',e=>{
   else if(t.id==='sugroute'){S.manual=false;S.order=[];save();draw();}
   else if(t.dataset.promote){const i=t.dataset.promote;S.maybe=S.maybe.filter(x=>x!==i);if(!S.picks.includes(i))S.picks=S.picks.concat(i);save();draw();}
   else if(t.dataset.ate){const i=t.dataset.ate;if(S.ate[i])delete S.ate[i];else S.ate[i]=Date.now();save();draw();}
-  else if(t.dataset.pol){const i=t.dataset.pol;S.pol[i]=!S.pol[i];save();draw();}
   else if(t.dataset.show){hot=null;sel=BY[t.dataset.show];follow=false;draw();focusOn(sel);}
   else if(t.dataset.sc){const [i,v]=t.dataset.sc.split('|');const sc=Object.assign({},S.sc[i]);sc.s=sc.s==v?0:+v;S.sc[i]=sc;save();draw();const el=$('it-'+i);if(el)el.querySelector('details').open=true;}
 });
@@ -522,6 +536,48 @@ $('gps').onclick=()=>{
 // ---- snow ----
 {const n=innerWidth<600?28:50,s=$('snow');let h='';for(let i=0;i<n;i++){const z=2+Math.random()*5;h+=`<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.4+Math.random()*.5};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`}s.innerHTML=h}
 
+// ---- photo memories: stored only on this phone (IndexedDB) ----
+const PHO={};let idb=null;
+const openDB=()=>new Promise(r=>{try{const q=indexedDB.open('dwv-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const tx=(mode,fn)=>new Promise(r=>{if(!idb)return r(null);try{const t=idb.transaction('p',mode),st=t.objectStore('p'),q=fn(st);t.oncomplete=()=>r(q&&q.result);t.onerror=()=>r(null)}catch(e){r(null)}});
+async function shrink(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}finally{URL.revokeObjectURL(url)}}
+document.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.photo;if(!id||!e.target.files[0])return;
+  let blob;try{blob=await shrink(e.target.files[0])}catch(err){blob=e.target.files[0]}
+  if(PHO[id])URL.revokeObjectURL(PHO[id]);PHO[id]=URL.createObjectURL(blob);S.pol[id]=true;
+  if(!S.ate[id])S.ate[id]=Date.now();save();await tx('readwrite',st=>st.put(blob,id));draw();
+  $('hint').textContent='Photo pinned on the map. It stays on this phone only.'});
+async function loadPhotos(){idb=await openDB();const keys=await tx('readonly',st=>st.getAllKeys())||[];
+  for(const k of keys){const b=await tx('readonly',st=>st.get(k));if(b)PHO[k]=URL.createObjectURL(b)}draw()}
+function drawMem(){const n=Object.keys(PHO).length;$('mem').innerHTML=n?`<button class="pri" id="mkcard">Make our memory card (${n} photo${n>1?'s':''})</button>`:''}
+async function makeCard(){
+  const ids=S.picks.concat(Object.keys(PHO).filter(i=>!S.picks.includes(i))).filter(i=>PHO[i]);
+  const imgs=await Promise.all(ids.map(i=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=PHO[i]})));
+  const cols=ids.length<=2?ids.length:(ids.length<=4?2:3),rows=Math.ceil(ids.length/cols),Wd=1080,pad=40,head=230;
+  const cw=(Wd-pad*2-(cols-1)*28)/cols,ch=cw*1.22,Hd=head+rows*(ch+34)+90;
+  const c=document.createElement('canvas');c.width=Wd;c.height=Hd;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,Hd);gr.addColorStop(0,'#0f2a47');gr.addColorStop(1,'#2c5d8f');g.fillStyle=gr;g.fillRect(0,0,Wd,Hd);
+  let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;g.fillStyle='#ffffff';for(let i=0;i<160;i++){g.globalAlpha=.3+rnd()*.6;g.beginPath();g.arc(rnd()*Wd,rnd()*Hd,1+rnd()*3.5,0,7);g.fill()}g.globalAlpha=1;
+  g.fillStyle='#fff';g.textAlign='center';g.font='700 64px -apple-system,Segoe UI,Roboto,sans-serif';g.fillText('Our Winter Village night',Wd/2,110);
+  g.font='32px -apple-system,Segoe UI,Roboto,sans-serif';g.fillStyle='#d8e8f7';
+  g.fillText('Distillery District, Toronto · '+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'}),Wd/2,165);
+  ids.forEach((id,k)=>{const im=imgs[k];if(!im)return;const r=Math.floor(k/cols),cc=k%cols,inRow=Math.min(cols,ids.length-r*cols),off=(cols-inRow)*(cw+28)/2;
+    const x=pad+off+cc*(cw+28),y=head+r*(ch+34);g.save();g.translate(x+cw/2,y+ch/2);g.rotate(((k%3)-1)*0.03);
+    g.shadowColor='#0008';g.shadowBlur=18;g.fillStyle='#fff';g.fillRect(-cw/2,-ch/2,cw,ch);g.shadowBlur=0;
+    const iw=cw-28,ih=iw,sc=Math.max(iw/im.width,ih/im.height),sw=iw/sc,sh=ih/sc;g.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,-cw/2+14,-ch/2+14,iw,ih);
+    g.fillStyle='#13202d';g.textAlign='center';g.font=`600 ${Math.round(cw/11)}px -apple-system,Segoe UI,Roboto,sans-serif`;
+    let nm=BY[id]?BY[id].name:'';while(g.measureText(nm).width>cw-30&&nm.length>4)nm=nm.slice(0,-2);if(BY[id]&&nm!==BY[id].name)nm=nm.trim()+'…';
+    g.fillText(nm,0,ch/2-(ch-ih-14)/2+Math.round(cw/30));const sc5=(S.sc[id]||{}).s;if(sc5){g.fillStyle='#e0a100';g.font=`${Math.round(cw/13)}px sans-serif`;g.fillText('★'.repeat(sc5)+'☆'.repeat(5-sc5),0,ch/2-14)}
+    g.restore()});
+  g.fillStyle='#d8e8f7';g.textAlign='center';g.font='28px -apple-system,Segoe UI,Roboto,sans-serif';g.fillText(ids.length+' stop'+(ids.length>1?'s':'')+' · made with our Winter Village map',Wd/2,Hd-40);
+  const blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.9)),url=URL.createObjectURL(blob),file=new File([blob],'winter-village-memories.jpg',{type:'image/jpeg'});
+  const m=document.createElement('div');m.className='memo';m.innerHTML=`<div class="box"><img src="${url}" alt="Memory card"><p class="meta">On iPhone you can also press and hold the image to save it.</p><div class="acts"><button id="mclose">Close</button><a class="btn" href="${url}" download="winter-village-memories.jpg">Download</a>${navigator.canShare&&navigator.canShare({files:[file]})?'<button class="pri" id="mshare">Save or share</button>':''}</div></div>`;
+  document.body.appendChild(m);m.querySelector('#mclose').onclick=()=>{m.remove();URL.revokeObjectURL(url)};
+  const sh=m.querySelector('#mshare');if(sh)sh.onclick=()=>navigator.share({files:[file],title:'Our Winter Village night'}).catch(()=>{});
+}
+document.addEventListener('click',e=>{if(e.target.id==='mkcard')makeCard()});
+loadPhotos();
 sizeMap();draw();
 requestAnimationFrame(()=>focusOn(MID,false));
 addEventListener('resize',()=>{const h=getH();sizeMap();focusOn(MID,false)});
