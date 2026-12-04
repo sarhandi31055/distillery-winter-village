@@ -135,6 +135,9 @@ input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(
 .sug p{margin:0;font-size:13px;color:var(--dim);flex:1}
 .sug button{min-height:38px;font-size:14px;margin-top:4px}
 .sug button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.try{font-size:13px;margin:4px 0 2px}.try .pr{display:inline-block;font-weight:700;color:var(--acc);white-space:nowrap}.try .pr.nl{font-weight:500;color:var(--mut,#778)}
+.lgr{display:flex;gap:10px;align-items:center;min-width:0}.lth{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:var(--soft)}
+.toplist .ph{border-radius:10px;overflow:hidden;margin-bottom:8px;max-height:170px;font-size:40px}
 .toplist{list-style:none;margin:0;padding:0;counter-reset:t}
 .toplist li{counter-increment:t;display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .toplist li:first-child{border-top:0}
@@ -225,7 +228,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=14" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=15" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -292,7 +295,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 14, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 15, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </section>
  </div>
 </main>
@@ -314,7 +317,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=14;
+const M=0.35, WALK=50, VER=15;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -325,6 +328,15 @@ const BY=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
 const CATS=[['S','Savoury food'],['D','Sweets & desserts'],['C','Hot drinks'],['B','Bars & patios'],['P','Photo ops & attractions']];
 const TAGS={H:['tH','Halal option'],N:['tN','No meat'],A:['tA','Ask'],X:['tX','Not halal'],B:['tB','Alcohol']};
 const PHOTOS={
+'61':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Raclette.webp',
+'56':'https://gtprod1.blob.core.windows.net/tdwv/icons/568ceb61-aead-4535-8678-f9e193a9ef13.webp',
+'I':'https://gtprod1.blob.core.windows.net/tdwv/icons/568ceb61-aead-4535-8678-f9e193a9ef13.webp',
+'H':'https://gtprod1.blob.core.windows.net/tdwv/icons/6e6a3631-2549-4a3b-9121-33e9352de9f4.webp',
+'B':'https://gtprod1.blob.core.windows.net/tdwv/icons/80b65624-e933-4da9-8ada-56cb293ef0ed.webp',
+'J':'https://gtprod1.blob.core.windows.net/tdwv/icons/ae161737-982f-4815-bcdd-90e032af8dda.webp',
+'F':'https://gtprod1.blob.core.windows.net/tdwv/cabins/cf826d0a-ef8d-4379-9656-af8af2263fbe.webp',
+'35':'https://gtprod1.blob.core.windows.net/tdwv/icons/7ac22900-29e5-4f94-9ee6-e23ba83e20c0.webp',
+'49':'https://streetsoftoronto.com/wp-content/uploads/2025/11/Cluny-S_mores-Nutella-Strawberry-L-to-R-hot-chocolates-min-1068x780.jpg',
 '1':'https://gtprod1.blob.core.windows.net/tdwv/cabins/5a2d9521-1ad5-4bea-8cd9-5fa90259a2c2.webp',
 '2':'https://gtprod1.blob.core.windows.net/tdwv/cabins/ad2fda5c-64c3-404f-b115-8733c66b428e.webp',
 '4':'https://gtprod1.blob.core.windows.net/tdwv/cabins/real-empanda.webp',
@@ -351,11 +363,60 @@ const PHOTOS={
 'C':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Costa%20Rica%20APPROVED.webp',
 'E':'https://gtprod1.blob.core.windows.net/tdwv/icons/5921784c-e1d9-4ad0-9ab8-ee54f71922df.webp',
 '15':'https://enwhmgiyknf.exactdn.com/wp-content/uploads/2025/11/Screenshot-2025-11-24-at-1.42.46-PM.jpg?strip=all',
-'49':'https://thegreenline.to/wp-content/uploads/2026/11/7-1024x576.webp'
+'49b':'https://thegreenline.to/wp-content/uploads/2026/11/7-1024x576.webp'
 };
 const NOTES={H:'Reported halal items on the menu. Ask which ones.',N:'No meat reported. Check for gelatin or alcohol in sweets.',A:'May contain pork, alcohol or gelatin. Ask before ordering.',X:'Serves pork or non-halal meat.',B:'Serves alcohol.'};
 const EMO={S:'🍽',D:'🍰',C:'☕',B:'🍷',P:'📸'};
 const photo=(id,em)=>`<div class="ph">${em||EMO[BY[id].cat]}${PHOTOS[id]?`<img src="${PHOTOS[id]}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`;
+// Suggested item + price per cabin. Year marks where the price comes from; "not listed" means no source gave one.
+const ITEM={
+'1':['Spicy Spring square slice (NY-style)','price not listed'],
+'2':['Island Bao, halal jerk chicken','about $16 (2026)'],
+'3':['A fresh-baked cookie','price not listed'],
+'4':['Chicken or beef empanadas','around $20 (2026)'],
+'5':['Apple fritter (the peameal sandwich is pork)','price not listed'],
+'6':['Loaded potato','price not listed'],
+'7':['Soft-shell crab sushi taco','$15 to $18 (2026)'],
+'8':['Basque burnt cheesecake slice','price not listed'],
+'10':['Crème brûlée crêpe','price not listed'],
+'11':['Chunky 150 g cookie','price not listed'],
+'12':['Caramel-filled churros','2 for $8 (past year)'],
+'13':['Crumble Brûlée cup with warm custard','price not listed'],
+'15':['Spiral potato on a stick','price not listed'],
+'18':['Hungarian monkey bread','price not listed'],
+'19':['Giant fresh-pressed stroopwafel','price not listed'],
+'20':['Halal A5 wagyu sando','around $30 (2026)'],
+'21':['Pierogi plate with toppings','$13 to $16 (past year)'],
+'22':['Mini doughnuts','price not listed'],
+'25':['Signature sando (ask what meat)','price not listed'],
+'26':['Grilled cheese','price not listed'],
+'27':['Gingerbread gumdrop hot chocolate','about $10 (past year)'],
+'29':['Character cotton candy (Santa, Grinch)','$13 (past year)'],
+'30':['Luv Puffs mini pancakes with chocolate drizzle','price not listed'],
+'31':['Dubai Strawberry Cup with pistachio chocolate','price not listed'],
+'32':['Ube or strawberry rose matcha (no alcohol)','price not listed'],
+'34':['Yorkie Burrito (roast in Yorkshire pudding)','price not listed'],
+'44':['Butter Me Up Biscoff crispie','price not listed'],
+'45':['Cup of hot chocolate','$4 (2024)'],
+'47':['Bifana pork sandwich','price not listed'],
+'49':['Torched s’mores hot chocolate','price not listed'],
+'50':['Loaded tater tots','price not listed'],
+'51':['Sausage on a bun','price not listed'],
+'52':['Giant pretzel, salted or Lindt chocolate','$10 (past year)'],
+'53':['Classic poutine','about $11 (2024)'],
+'54':['Doughnut','price not listed'],
+'56':['Mousse au chocolat in a cone','price not listed'],
+'57':['Winter Chicken Smokehouse Sandwich','price not listed'],
+'58':['Truffle Pecorino mac and cheese','price not listed'],
+'59':['Amritsari fish pakora','price not listed'],
+'60':['Hot honey mortadella skewers','price not listed'],
+'61':['Raclette (melted Swiss cheese)','$18 (2024)'],
+'66':['Grilled cheese','price not listed'],
+'68':['Poutine','about $11 (2024)'],
+'C':['Chocolate-drizzled pineapple and banana','price not listed'],
+'H':['Pink Velvet hot chocolate with a baked treat','price not listed']};
+const tryLine=id=>{const t=ITEM[id];return t?`<div class="try"><b>Try:</b> ${esc(t[0])} <span class="pr${t[1].startsWith('price not')?' nl':''}">${esc(t[1])}</span></div>`:''};
+const thumb=id=>PHOTOS[id]?`<img class="lth" src="${PHOTOS[id]}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
 const SUG=[
 ['2','🥟','Ask for the Island Bao, a halal jerk chicken bao.',''],
 ['20','🍢','Halal wagyu sandos, skewers and chicken. They also sell pork, so ask for the halal items.','https://enwhmgiyknf.exactdn.com/wp-content/uploads/2025/11/Screenshot-2025-11-24-at-1.45.35-PM.jpg?strip=all'],
@@ -431,7 +492,7 @@ function draw(){
   $('list').innerHTML=S.picks.length?all.map(p=>{
     const k=P.todo.indexOf(p),dn=k<0,sc=S.sc[p.id]||{};
     return `<li class="it${dn?' isdone':''}${p===next?' isnext':''}" id="it-${p.id}">
-      <div class="top"><span class="n">${dn?'✓':k+1}</span><div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}</div></div>
+      <div class="top"><span class="n">${dn?'✓':k+1}</span><div class="lgr">${thumb(p.id)}<div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}</div>${tryLine(p.id)}</div></div>
       <button data-show="${p.id}">Map</button></div>
       ${dn&&!PHO[p.id]&&!S.pol[p.id]?`<div class="polnag">Reminder: take a photo here.</div>`:''}
       ${PHO[p.id]?`<div class="thumb"><img src="${PHO[p.id]}" alt="Your photo at ${esc(p.name)}"><span class="meta">Pinned on the map</span></div>`:''}
@@ -452,7 +513,7 @@ function draw(){
   if(typeof cityDraw==='function')cityDraw();
   $('sugpanel').hidden=!S.suggest;
   if(S.suggest)$('sugs').innerHTML=SUG.map(([id,em,txt,img])=>{const p=BY[id],on=S.picks.includes(id);
-    return `<div class="sug">${photo(id,em)}<div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
+    return `<div class="sug">${photo(id,em)}<div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div>${tryLine(id)}<p>${esc(txt)}</p>
     <button data-pick="${id}" class="${on?'on':''}">${on?'On route ✓':'Add to route'}</button><button data-show="${id}">Map</button></div></div>`}).join('');
   drawLegend();if(typeof drawTop==='function'&&$('toplist'))drawTop();
 }
@@ -463,8 +524,8 @@ function drawLegend(){
   const ok=s=>(!q||s.name.toLowerCase().includes(q)||s.id.toLowerCase()===q)&&(filt==='all'||(filt==='halal'?['H','N'].includes(s.h):s.cat===filt));
   const open=new Set([...document.querySelectorAll('.lgd[open]')].map(e=>e.dataset.id));
   const html=CATS.map(([c,label])=>{const rows=SPOTS.filter(s=>s.cat===c&&ok(s)).sort((a,b)=>(+a.id||999)-(+b.id||999)||a.id.localeCompare(b.id));
-    return rows.length?`<div class="cat">${label}</div>`+rows.map(s=>{const on=S.picks.includes(s.id),sg=SUG.find(x=>x[0]===s.id);return `<details class="lgd" data-id="${s.id}"${open.has(s.id)?' open':''}><summary class="lg"><span class="num">${s.id}</span><div><div class="nm">${esc(s.name)}</div>${tag(s.h)}${on?' <span class="tag tN">On route</span>':''}</div><span class="chev">›</span></summary>
-      <div class="lgx">${photo(s.id,sg&&sg[1])}<div><p class="meta" style="margin:0 0 8px">${esc(sg?sg[2]:(NOTES[s.h]||'Photo spot.'))}</p><div class="acts"><button data-show="${s.id}">Map</button>${c==='B'?'':`<button data-pick="${s.id}" class="${on?'on':''}">${on?'On route ✓':'+ Route'}</button>`}<a class="btn" href="${dirTo(s)}" target="_blank" rel="noopener">Directions</a></div></div></div></details>`}).join(''):''}).join('');
+    return rows.length?`<div class="cat">${label}</div>`+rows.map(s=>{const on=S.picks.includes(s.id),sg=SUG.find(x=>x[0]===s.id);return `<details class="lgd" data-id="${s.id}"${open.has(s.id)?' open':''}><summary class="lg"><span class="num">${s.id}</span><div class="lgr">${thumb(s.id)}<div><div class="nm">${esc(s.name)}</div>${tag(s.h)}${on?' <span class="tag tN">On route</span>':''}</div></div><span class="chev">›</span></summary>
+      <div class="lgx">${photo(s.id,sg&&sg[1])}<div>${tryLine(s.id)}<p class="meta" style="margin:0 0 8px">${esc(sg?sg[2]:(NOTES[s.h]||'Photo spot.'))}</p><div class="acts"><button data-show="${s.id}">Map</button>${c==='B'?'':`<button data-pick="${s.id}" class="${on?'on':''}">${on?'On route ✓':'+ Route'}</button>`}<a class="btn" href="${dirTo(s)}" target="_blank" rel="noopener">Directions</a></div></div></div></details>`}).join(''):''}).join('');
   $('legend').innerHTML=html||'<p class="empty">Nothing matches.</p>';
 }
 
@@ -502,8 +563,8 @@ function drawTop(){
   document.querySelectorAll('#topseg button').forEach(b=>b.classList.toggle('on',b.dataset.top===topTab));
   $('toplist').innerHTML=TOP[topTab].map(([id,ord,why,src,lab])=>{const p=BY[id];if(!p)return'';const on=S.picks.includes(id);
     const cls={'Halal':'tH','Halal items':'tH','No meat':'tN','Seafood':'tN','Ask':'tA','Not halal':'tX'}[lab]||'tA';
-    return `<li><div><div class="nm">${esc(p.name)} <span class="meta">· ${p.food?'Cabin '+p.id:'Photo op '+p.id}</span> <span class="tag ${cls}">${lab}</span></div>
-    <div class="ord">Order: ${esc(ord)}</div><div class="why">${esc(why)}</div>
+    return `<li><div>${photo(id)}<div class="nm">${esc(p.name)} <span class="meta">· ${p.food?'Cabin '+p.id:'Photo op '+p.id}</span> <span class="tag ${cls}">${lab}</span></div>
+    <div class="ord">Order: ${esc(ord)}</div>${ITEM[id]?`<div class="try"><span class="pr">${esc(ITEM[id][1])}</span></div>`:''}<div class="why">${esc(why)}</div>
     <div class="src">Source: ${src.split(',').map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(', ')}</div>
     <div class="acts"><button data-show="${id}">Map</button><button data-pick="${id}" class="${on?'on':''}">${on?'On route ✓':'+ Route'}</button><a class="btn" href="${dirTo(p)}" target="_blank" rel="noopener">Directions</a></div></div></li>`}).join('')}
 $('topseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;topTab=b.dataset.top;drawTop()};
@@ -725,7 +786,7 @@ function sheet(id){
     <div class="acts" style="margin-top:12px"><a class="btn dir" style="flex:1" href="${w.q?gmaps(w.q):dirLL(unproject(w.x,w.y))}" target="_blank" rel="noopener">Get directions</a></div>`;
     hot=w.id;sel=null}
   else{const p=BY[id];if(!p)return;const on=S.picks.includes(id),sg=SUG.find(x=>x[0]===id),dist=me?` · ${meters(d(me,p))} m away`:'';
-    h=`<div class="sh">${photo(id,sg&&sg[1])}<div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}${dist}</div>${tag(p.h)}<p class="meta" style="margin:6px 0 0">${esc(sg?sg[2]:(NOTES[p.h]||'Photo spot.'))}</p></div><button class="x" data-close="1" aria-label="Close">✕</button></div>
+    h=`<div class="sh">${photo(id,sg&&sg[1])}<div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}${dist}</div>${tag(p.h)}${tryLine(id)}<p class="meta" style="margin:6px 0 0">${esc(sg?sg[2]:(NOTES[p.h]||'Photo spot.'))}</p></div><button class="x" data-close="1" aria-label="Close">✕</button></div>
     <div class="acts" style="margin-top:12px"><a class="btn dir" style="flex:1" href="${dirTo(p)}" target="_blank" rel="noopener">Get directions</a>${p.cat==='B'?'':`<button data-pick="${id}" class="${on?'ate on':''}" style="flex:1">${on?'On route ✓':'+ Add to route'}</button>`}</div>`;
     sel=p;hot=null}
   $('sheet').innerHTML=h;$('sheet').hidden=false;$('sheet').dataset.id=id;drawMap(plan());
