@@ -21,7 +21,7 @@ body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"S
 .hero .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:60%}
 .hero .deco{position:absolute;right:max(3vw,10px);bottom:4px;height:118px;width:auto;aspect-ratio:335/128}
 @media(max-width:700px){.hero{height:212px}.hero .deco{height:92px}}
-.hero .t{position:absolute;left:max(4vw,16px);top:calc(18px + env(safe-area-inset-top,0px));right:130px;color:#fff;max-width:620px}
+.hero .t{position:absolute;left:max(4vw,16px);top:calc(18px + env(safe-area-inset-top,0px));right:190px;color:#fff;max-width:620px}
 .hero h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.1}
 .hero p{margin:4px 0 0;font-size:14px;color:#d8e8f7}
 .howbtn{position:absolute;right:max(4vw,16px);top:calc(16px + env(safe-area-inset-top,0px));background:#ffffff26;color:#fff;border:1px solid #ffffff66;min-height:38px;font-size:14px}
@@ -35,7 +35,7 @@ body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"S
 .mk{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font:700 12px/1 inherit;pointer-events:none}
 .stop{width:26px;height:26px;background:#0b63ce;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .stop.done{background:#6b7480}
-.stop.next{width:32px;height:32px;font-size:15px;background:var(--red)}
+.stop.next{width:32px;height:32px;font-size:15px;background:var(--green)}
 .stop.maybe{width:22px;height:22px;background:#fff;color:#0b63ce;border:2px dashed #0b63ce;font-size:11px}
 .wc{width:30px;height:30px;background:#fff;color:#13202d;border:2px solid #13202d;font-size:11px}
 .wc.hot{background:var(--green);border-color:#fff;color:#fff;width:38px;height:38px}
@@ -67,11 +67,11 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-off
 .big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .big button{min-height:64px;font-size:16px;flex-direction:column;gap:3px;padding:8px}
 .big small{font-weight:400;font-size:13px;opacity:.9}
-.bwc{background:var(--green);color:#fff;border-color:var(--green)}
+.bwc{background:var(--red);color:#fff;border-color:var(--red)}
 .big .bwc{min-height:96px;font-size:18px}
 .diaper{width:52px;height:39px}
 .big .bnext{min-height:96px;font-size:18px}
-.bnext{background:var(--red);color:#fff;border-color:var(--red)}
+.bnext{background:var(--green);color:#fff;border-color:var(--green)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
@@ -79,11 +79,11 @@ button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-off
 h2{font-size:19px;margin:0 0 8px}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .it{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
-.it.isnext{border:2px solid var(--red)}
+.it.isnext{border:2px solid var(--green)}
 .it.isdone{opacity:.6}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
 .n{width:30px;height:30px;border-radius:50%;background:#0b63ce;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
-.isnext .n{background:var(--red)}
+.isnext .n{background:var(--green)}
 .isdone .n{background:#6b7480}
 .nm{font-weight:600;line-height:1.25}
 .meta{font-size:13px;color:var(--dim)}
@@ -214,6 +214,7 @@ button:disabled{opacity:.35;cursor:default}
     </g>
   </svg>
   <div class="t"><h1>Distillery Winter Village</h1><p>Cabins open 11 AM to 9 PM, and to 10 PM on Fri and Sat.</p></div>
+  <button class="howbtn" id="theme" aria-label="Switch light or dark mode" style="right:calc(max(4vw,16px) + 108px);min-width:44px;padding:0 10px;font-size:13px">Dark</button>
   <button class="howbtn" id="how">How to use</button>
 </header>
 
@@ -224,7 +225,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=8" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=9" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -243,7 +244,7 @@ button:disabled{opacity:.35;cursor:default}
   <section class="right">
     <div class="panel">
       <div class="big">
-        <button class="bwc" id="bwc"><svg class="diaper" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 10 Q32 4 58 10 L56 22 Q50 42 32 44 Q14 42 8 22Z" fill="#fff" stroke="#0d5a2c" stroke-width="2.5"/><path d="M6 10 Q32 4 58 10 L58 16 Q32 10 6 16Z" fill="#bfe8ff" stroke="#0d5a2c" stroke-width="2.5" stroke-linejoin="round"/><rect x="2" y="12" width="10" height="9" rx="3" fill="#ffd0e0" stroke="#0d5a2c" stroke-width="2"/><rect x="52" y="12" width="10" height="9" rx="3" fill="#ffd0e0" stroke="#0d5a2c" stroke-width="2"/><circle cx="25" cy="26" r="2.3" fill="#13202d"/><circle cx="39" cy="26" r="2.3" fill="#13202d"/><path d="M27 32 Q32 36 37 32" stroke="#13202d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="20" cy="31" r="2.6" fill="#ff9fb8" opacity=".8"/><circle cx="44" cy="31" r="2.6" fill="#ff9fb8" opacity=".8"/></svg>Diaper emergency<small id="wcsub">nearest change table</small></button>
+        <button class="bwc" id="bwc"><svg class="diaper" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 10 Q32 4 58 10 L56 22 Q50 42 32 44 Q14 42 8 22Z" fill="#fff" stroke="#7a1a0c" stroke-width="2.5"/><path d="M6 10 Q32 4 58 10 L58 16 Q32 10 6 16Z" fill="#bfe8ff" stroke="#7a1a0c" stroke-width="2.5" stroke-linejoin="round"/><rect x="2" y="12" width="10" height="9" rx="3" fill="#ffd0e0" stroke="#7a1a0c" stroke-width="2"/><rect x="52" y="12" width="10" height="9" rx="3" fill="#ffd0e0" stroke="#7a1a0c" stroke-width="2"/><circle cx="25" cy="26" r="2.3" fill="#13202d"/><circle cx="39" cy="26" r="2.3" fill="#13202d"/><path d="M27 32 Q32 36 37 32" stroke="#13202d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="20" cy="31" r="2.6" fill="#ff9fb8" opacity=".8"/><circle cx="44" cy="31" r="2.6" fill="#ff9fb8" opacity=".8"/></svg>Diaper emergency<small id="wcsub">nearest change table</small></button>
         <button class="bnext" id="bnext">Next food stop<small id="nextsub">add stops below</small></button>
       </div>
       <div id="out"></div>
@@ -282,7 +283,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 8, Dec 4.</p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 9, Dec 4.</p>
   </section>
  </div>
 </main>
@@ -304,7 +305,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=8;
+const M=0.35, WALK=50, VER=9;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -749,6 +750,11 @@ async function makeCard(){
 }
 document.addEventListener('click',e=>{if(e.target.id==='mkcard')makeCard()});
 loadPhotos();
+// ---- light / dark mode: follows the phone until you pick one ----
+function applyTheme(){const t=S.theme||'auto';document.documentElement.style.colorScheme=t==='auto'?'':t;const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('theme').textContent=dk?'☀ Light':'☾ Dark';$('theme').title=t==='auto'?'Following your phone':t==='light'?'Light mode':'Dark mode'}
+$('theme').onclick=()=>{const cur=S.theme||'auto',sysDark=matchMedia('(prefers-color-scheme: dark)').matches;
+  S.theme=cur==='auto'?(sysDark?'light':'dark'):(cur==='light'?'dark':'light');save();applyTheme();$('hint').textContent=S.theme==='light'?'Light mode on.':'Dark mode on.'};
+applyTheme();
 sizeMap();draw();
 requestAnimationFrame(()=>focusOn(MID,false));
 addEventListener('resize',()=>{const h=getH();sizeMap();focusOn(MID,false)});
