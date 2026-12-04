@@ -135,6 +135,13 @@ input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(
 .sug p{margin:0;font-size:13px;color:var(--dim);flex:1}
 .sug button{min-height:38px;font-size:14px;margin-top:4px}
 .sug button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.toplist{list-style:none;margin:0;padding:0;counter-reset:t}
+.toplist li{counter-increment:t;display:grid;grid-template-columns:32px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.toplist li:first-child{border-top:0}
+.toplist li::before{content:counter(t);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:14px}
+.toplist .nm{font-weight:700}.toplist .ord{margin:3px 0 2px;font-size:14px}.toplist .why{margin:2px 0 6px;font-size:13px;color:var(--mut,#667)}
+.toplist .src{font-size:12px;color:var(--mut,#667)}.toplist .src a{color:var(--acc)}.toplist .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.toplist .acts>*{flex:1;min-height:36px;font-size:13px}
 .tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .tH{background:#d8f3e2;color:#0d5a2c}.tN{background:#e4eefb;color:#164a8a}.tA{background:#fdf0d6;color:#7a4a00}.tX{background:#f6dcd7;color:#8a2412}.tB{background:#ece6f6;color:#4d3483}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -218,7 +225,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=13" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=14" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -270,6 +277,14 @@ button:disabled{opacity:.35;cursor:default}
       <p class="foot">Photos: thedistillerywintervillage.com, The Green Line and Hungry 416. <button id="hidesug" style="min-height:32px;font-size:13px">Hide these picks</button></p>
     </div>
 
+    <div class="panel" id="toppanel">
+      <h2>Top 10 picks from the internet</h2>
+      <div class="seg" id="topseg"><button data-top="H" class="on">Top 10 Halal</button><button data-top="O">Top 10 Overall</button></div>
+      <p class="tot" id="topnote"></p>
+      <ol class="toplist" id="toplist"></ol>
+      <p class="foot">Curated from Streets of Toronto (Nov 6), Destination Toronto (Nov 16), The Green Line (Nov 29), RoamRecs and efosa.ca, all 2026. Menus change, so confirm halal at the cabin.</p>
+    </div>
+
     <div class="panel" id="legendpanel">
       <h2>All cabins</h2>
       <input type="search" id="q" placeholder="Search by name or number" autocomplete="off">
@@ -277,7 +292,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 13, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 14, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </section>
  </div>
 </main>
@@ -299,7 +314,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=13;
+const M=0.35, WALK=50, VER=14;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -439,7 +454,7 @@ function draw(){
   if(S.suggest)$('sugs').innerHTML=SUG.map(([id,em,txt,img])=>{const p=BY[id],on=S.picks.includes(id);
     return `<div class="sug">${photo(id,em)}<div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
     <button data-pick="${id}" class="${on?'on':''}">${on?'On route ✓':'Add to route'}</button><button data-show="${id}">Map</button></div></div>`}).join('');
-  drawLegend();
+  drawLegend();if(typeof drawTop==='function'&&$('toplist'))drawTop();
 }
 function drawLegend(){
   const q=$('q').value.trim().toLowerCase();
@@ -452,6 +467,46 @@ function drawLegend(){
       <div class="lgx">${photo(s.id,sg&&sg[1])}<div><p class="meta" style="margin:0 0 8px">${esc(sg?sg[2]:(NOTES[s.h]||'Photo spot.'))}</p><div class="acts"><button data-show="${s.id}">Map</button>${c==='B'?'':`<button data-pick="${s.id}" class="${on?'on':''}">${on?'On route ✓':'+ Route'}</button>`}<a class="btn" href="${dirTo(s)}" target="_blank" rel="noopener">Directions</a></div></div></div></details>`}).join(''):''}).join('');
   $('legend').innerHTML=html||'<p class="empty">Nothing matches.</p>';
 }
+
+// ---- Top 10 picks (curated from 2026 articles) ----
+const SRC={sot:['Streets of Toronto','https://streetsoftoronto.com/food/restaurants/everything-you-need-to-eat-and-drink-at-the-distillery-winter-village-this-year/'],
+gl:['The Green Line','https://thegreenline.to/stories/halal-food-distillery-christmas-market/'],
+dt:['Destination Toronto','https://www.destinationtoronto.com/leisure-blog/post/distillery-winter-village-guide'],
+rr:['RoamRecs','https://roamrecs.com/guide/toronto-christmas-market-distillery-winter-village'],
+ef:['efosa.ca','https://efosa.ca/distillery-winter-village-2026-toronto/']};
+const TOP={H:[
+['2','Island Bao (halal jerk chicken bao), about $16','Named halal in The Green Line, which calls it pretty filling.','gl','Halal'],
+['20','Halal A5 wagyu sando or halal chicken skewers, around $30','The Green Line lists halal wagyu and chicken here, and RoamRecs calls the wagyu sando the splurge of the village. They also sell pork, so ask for the halal items.','gl,rr','Halal items'],
+['4','Chicken or beef empanadas, around $20','On The Green Line’s halal list. Confirm the meat is halal at the cabin.','gl','Ask'],
+['7','Sushi tacos (soft-shell crab or sakura shrimp), $15 to $18','On The Green Line’s halal list; seafood in crispy nori shells, per Destination Toronto.','gl,dt','Seafood'],
+['18','Hungarian monkey bread','Last year’s viral, gooey hit is back from Scooped by Demetres.','sot,ef','No meat'],
+['19','Giant fresh-pressed stroopwafel','New Demetres cabin this year, pressed fresh in front of you.','sot','No meat'],
+['C','Chocolate-drizzled pineapple and banana','The new Costa Rica chocolate waterfall; every guide mentions it.','sot,dt,ef','No meat'],
+['32','Ube, strawberry rose or lavender matcha','New alcohol-free matcha cabin on Trinity Street.','sot,ef','No meat'],
+['15','Spiral potato on a stick','Destination Toronto’s pick for fried carbs. Ask about the frying oil if that matters to you.','dt','Ask'],
+['11','Inventive cookies to take home','RoamRecs’ pick for a take-home treat; new this year.','rr','No meat']],
+O:[
+['34','Yorkie Burrito (Sunday roast wrapped in a Yorkshire pudding)','The village classic; every guide names it.','sot,dt,rr,ef','Not halal'],
+['20','A5 wagyu sando','The splurge of the lineup, per RoamRecs and efosa. Halal version available.','rr,ef','Halal items'],
+['18','Hungarian monkey bread','Last year’s viral, gooey favourite, back again.','sot,ef','No meat'],
+['19','Giant fresh-pressed stroopwafel','New from Demetres this year.','sot','No meat'],
+['58','Truffle Pecorino mac and cheese','Chef’s Lane dish from Cheese Boutique’s Afrim Pristine.','sot,dt','Ask'],
+['59','Crispy Amritsari fish pakoras','Chef’s Lane dish from Arush Vardhan Singh of Shipra.','sot,dt','Ask'],
+['57','Smoked chicken on brioche','Chef’s Lane dish from Taylor Wells of The Carbon Bar.','sot,dt','Ask'],
+['60','Hot honey mortadella skewers','Chef’s Lane dish from Michael Angeloni.','sot,dt','Not halal'],
+['7','Sushi tacos in crispy nori shells','Returning favourite; soft-shell crab is the one to get.','dt,gl','Seafood'],
+['5','Peameal bacon sandwich or apple fritter','St. Lawrence Market classic, new to the village this year.','rr,ef','Not halal']]};
+let topTab='H';
+function drawTop(){
+  $('topnote').textContent=topTab==='H'?'Halal or no-meat picks. Only WuBaEats and Stick Shift are named halal by a source; the rest are on a halal list or have no meat.':'The most-praised dishes across 2026 Toronto guides, halal or not.';
+  document.querySelectorAll('#topseg button').forEach(b=>b.classList.toggle('on',b.dataset.top===topTab));
+  $('toplist').innerHTML=TOP[topTab].map(([id,ord,why,src,lab])=>{const p=BY[id];if(!p)return'';const on=S.picks.includes(id);
+    const cls={'Halal':'tH','Halal items':'tH','No meat':'tN','Seafood':'tN','Ask':'tA','Not halal':'tX'}[lab]||'tA';
+    return `<li><div><div class="nm">${esc(p.name)} <span class="meta">· ${p.food?'Cabin '+p.id:'Photo op '+p.id}</span> <span class="tag ${cls}">${lab}</span></div>
+    <div class="ord">Order: ${esc(ord)}</div><div class="why">${esc(why)}</div>
+    <div class="src">Source: ${src.split(',').map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`).join(', ')}</div>
+    <div class="acts"><button data-show="${id}">Map</button><button data-pick="${id}" class="${on?'on':''}">${on?'On route ✓':'+ Route'}</button><a class="btn" href="${dirTo(p)}" target="_blank" rel="noopener">Directions</a></div></div></li>`}).join('')}
+$('topseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;topTab=b.dataset.top;drawTop()};
 
 // ---- map size, zoom, pinch ----
 const W=$('wrap'),MI=$('mapin');
@@ -767,7 +822,7 @@ const GROUPS=[
  {d:38,parts:[['adult','x','h','S'],['adult','C','H','s'],['kid','c','h','S']],who:'family'},
  {d:26,parts:[['adult','c','h','s'],['pram','C']],who:'stroller'},
  {d:30,parts:[['kid','x','H','s']],who:'kid'}];
-const FOOD=["The halal jerk chicken bao is fire 🔥","Wagyu sando from Stick Shift, halal! Life is good","Chocolate-dipped strawberries for the win","Mini pancakes with Nutella, say less","That Basque cheesecake is so creamy","Cotton candy shaped like a flower?! Art.","Corn-crust empanadas, crunchy and halal","Sushi taco in December, why not","WuBaEats' Island Bao is unreal!","Halal wagyu at Stick Shift Robata 🤤","Sushi tacos at Japan Taco, soft-shell crab!","Real Empanada is halal-certified, grab two","Santa Spuds: a potato on a stick?! Yes.","Chocoberry strawberries are dangerous","Churros first, questions later","That crème brûlée crêpe though…","Monkey Bread at cabin 18, trust me","Fish pakora at Chef's Lane is so good","Stroopwafels are warm and gooey!","Okay, the Yorkie Burrito is SO good"];
+const FOOD=["The halal jerk chicken bao is fire 🔥","Wagyu sando from Stick Shift, halal! Life is good","Chocolate-dipped strawberries for the win","Mini pancakes with Nutella, say less","That Basque cheesecake is so creamy","Cotton candy shaped like a flower?! Art.","Corn-crust empanadas, crunchy and halal","Sushi taco in December, why not","WuBaEats' Island Bao is unreal!","Halal wagyu at Stick Shift Robata 🤤","Sushi tacos at Japan Taco, soft-shell crab!","Real Empanada made the halal list, grab two","Santa Spuds: a potato on a stick?! Yes.","Chocoberry strawberries are dangerous","Churros first, questions later","That crème brûlée crêpe though…","Monkey Bread at cabin 18, trust me","Fish pakora at Chef's Lane is so good","Stroopwafels are warm and gooey!","Okay, the Yorkie Burrito is SO good"];
 const FUN=["My wallet is crying but my stomach is happy","I came for the lights, I stayed for the churros","Who knew a potato on a stick could be this good?","Every cabin smells better than the last one","Bro, the line is long but the bao is worth it","I said ONE dessert… this is my fourth","Did we just walk past the same cabin twice?","My fingers are frozen but this hot chocolate fixes everything","Selfie with the big tree, then food. In that order.","Oh my god, so expensive!","Oh my god… so expensive 😭","$30 for skewers? …worth it","Polaroid by the big tree!","One more hot chocolate…","Is it cold or is it just me?","Where did Dad go?","Cotton candy art?! Mom, please!"];
 const STROL=["Baby fell asleep, quick, find the churros!","Stroller parking is my new cardio","She grabbed my crêpe. She has good taste.","Diaper emergency button saved us 😅","Stroller traffic jam on Trinity St","Nap time = churro time","She loves the lights!"];
 const el=$('walkers');const px=innerWidth<600?3:4;
