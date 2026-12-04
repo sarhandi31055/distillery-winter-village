@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0f2a47">
 <title>Distillery Winter Village Map</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eaf3fb,#0d1b2b);--card:light-dark(#ffffff,#152638);--soft:light-dark(#f2f6fa,#1b3047);--line:light-dark(#d6e0ea,#2a3f56);--ink:light-dark(#13202d,#eef4fa);--dim:light-dark(#566676,#9fb2c4);--acc:light-dark(#0b63ce,#62a8ff);--red:#c8361d;--green:#137a3c;--warn:light-dark(#8a5300,#f0b45a)}
 *{box-sizing:border-box;min-width:0}
@@ -157,6 +158,15 @@ button:disabled{opacity:.35;cursor:default}
 .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .ghost{background:transparent;border-color:transparent;color:var(--dim)}
 @media(prefers-reduced-motion:reduce){.spot,.tip{transition:none}}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:8px}
+.seg button{min-height:38px;border:0;background:transparent;font-size:15px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002;color:var(--acc)}
+.city{height:var(--wh,340px);border:1px solid var(--line);border-radius:14px;overflow:hidden;z-index:1}
+.city .leaflet-container{font:inherit}
+.cdot{border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px #0008}
+.vov{transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none;opacity:.92;max-width:none!important}
+.fbar{display:flex;justify-content:flex-end;margin:-4px 0 8px}
+.fbar button{min-height:34px;font-size:13px;padding:0 12px}
 </style>
 </head>
 <body>
@@ -194,9 +204,11 @@ button:disabled{opacity:.35;cursor:default}
 <main class="wrapall">
  <div class="grid">
   <section class="left">
+    <div class="seg" role="tablist"><button id="tabv" class="on" role="tab">Village map</button><button id="tabc" role="tab">City map</button></div>
+    <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=6" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=7" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
       </div>
@@ -221,7 +233,7 @@ button:disabled{opacity:.35;cursor:default}
     </div>
 
     <div class="panel" id="fampanel">
-      <h2>Family sharing</h2>
+      <div class="rh"><h2>Family sharing</h2><button id="famreset" class="sm" style="background:var(--card);color:var(--acc)">↻ Reconnect</button></div>
       <div class="fset">
         <label>Your family name<input type="text" id="famname" maxlength="24" placeholder="e.g. The Jans" autocomplete="off"></label>
         <label>Room code<input type="text" id="famcode" maxlength="12" placeholder="e.g. SNOW42" autocomplete="off"></label>
@@ -253,7 +265,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 6, Dec 4.</p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 7, Dec 4.</p>
   </section>
  </div>
 </main>
@@ -268,9 +280,10 @@ button:disabled{opacity:.35;cursor:default}
   </div>
 </div>
 
+<script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=6;
+const M=0.35, WALK=50, VER=7;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -405,6 +418,7 @@ function draw(){
   $('sugroute').hidden=!S.manual;
   if(typeof drawMem==='function')drawMem();
   if(typeof famList==='function')famList();
+  if(typeof cityDraw==='function')cityDraw();
   $('sugpanel').hidden=!S.suggest;
   if(S.suggest)$('sugs').innerHTML=SUG.map(([id,em,txt,img])=>{const p=BY[id],on=S.picks.includes(id);
     return `<div class="sug">${photo(id,em)}<div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
@@ -469,6 +483,7 @@ $('q').addEventListener('input',drawLegend);
 $('hidesug').onclick=()=>{S.suggest=false;save();draw()};
 // ---- guided tour ----
 const TOUR=[
+['tabc','Village and city maps','Switch to the City map to see everyone anywhere in the GTA on a street map. Zoom in near the Distillery and the village map appears on top. It switches to the Village map by itself when you arrive.'],
 ['wrap','The map','This is the official village map. Pinch or use + and − to zoom, and drag to move around. Numbers on the map are your food stops in order.'],
 ['gps','Show my location','Tap this and allow location. A blue dot follows you as you walk. If you are far away, the map waits on the village until you arrive.'],
 ['here','Correct my position','If the dot looks a little off, tap this, then tap where you are really standing. Two corrections in different spots make it accurate.'],
@@ -551,8 +566,8 @@ $('gps').onclick=()=>{
     const km=distKm(live.lat,live.lng);liveOff=km>0.8;
     if(!liveOff)S.me=project(live.lat,live.lng);
     $('gps').classList.add('on');
-    $('gps').textContent=liveOff?`You're about ${km<10?km.toFixed(1):Math.round(km)} km away. Your dot appears when you arrive.`:`Location on · accurate to ${Math.round(acc)} m · tap to turn off`;
-    save();draw();famPush();if(follow&&!liveOff)focusOn(S.me,false);
+    $('gps').textContent=liveOff?`Location on · ${km<10?km.toFixed(1):Math.round(km)} km from the village · see the City map`:`Location on · accurate to ${Math.round(acc)} m · tap to turn off`;
+    save();draw();famPush();autoView();if(follow&&!liveOff&&view==='v')focusOn(S.me,false);
   },err=>{$('gps').classList.remove('on');$('gps').textContent='Show my location';watchId=null;
     $('hint').textContent=err.code===1?'Location is blocked. iPhone: Settings › Privacy › Location Services › Safari Websites › While Using. Then try again.':'Could not get a GPS fix. Try again outside, or use “Correct my position”.'},
   {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
@@ -601,11 +616,14 @@ function famStart(){
   }catch(e){famStatus('Could not connect. Check your internet.')}
   famPush(true);draw();
 }
+function famReset(){const was=fon||!!fes;try{fes&&fes.close()}catch(e){}fes=null;FAM={};fon=false;lastPush=0;$('famgo').disabled=false;$('famgo').textContent='Start sharing';
+  famStatus('Connection reset.');draw();if(was)setTimeout(famStart,300)}
 function famStop(){fon=false;$('famgo').textContent='Start sharing';try{fes&&fes.close()}catch(e){}fes=null;FAM={};
   if(DB&&S.fam.room)fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'DELETE',keepalive:true}).catch(()=>{});
   famStatus('Sharing is off. Your dot is removed from the room.');draw()}
 $('famname').value=(S.fam&&S.fam.name)||'';$('famcode').value=(S.fam&&S.fam.room)||'';
 $('famgo').onclick=()=>fon?famStop():famStart();
+$('famreset').onclick=famReset;
 $('famnew').onclick=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];$('famcode').value=c;if(fon){famStop()}famStatus('New code ready. Tap “Start sharing”, then “Share link”.')};
 $('famlink').onclick=async()=>{const room=roomOk();if(!room){famStatus('Enter a room code first, or tap “New code”.');return}
   const url=location.origin+location.pathname+'?room='+room+'&v='+VER;
@@ -614,6 +632,34 @@ $('famlink').onclick=async()=>{const room=roomOk();if(!room){famStatus('Enter a 
 document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.famfind;if(k&&FAM[k]){follow=false;focusOn(project(FAM[k].lat,FAM[k].lng))}});
 addEventListener('pagehide',()=>{if(fon&&DB)fetch(`${DB}/rooms/${S.fam.room}/${S.mid}.json`,{method:'DELETE',keepalive:true}).catch(()=>{})});
 setInterval(()=>{if(fon)famList()},30000);
+
+// ---- city map (Leaflet + OpenStreetMap) with the village map laid on top ----
+let view='v',LM=null,cityLayer=null,autoSwitched=false;
+function setView(v,auto){view=v;$('tabv').classList.toggle('on',v==='v');$('tabc').classList.toggle('on',v==='c');
+  $('wrap').hidden=v!=='v';$('city').hidden=v!=='c';
+  if(v==='c'){if(!cityInit())return setView('v');setTimeout(()=>{LM.invalidateSize();cityFit()},50)}else{focusOn(here()||MID,false)}
+  if(!auto)autoSwitched=true}
+$('tabv').onclick=()=>setView('v');$('tabc').onclick=()=>setView('c');
+const VOV=L=>L.Layer.extend({onAdd(map){this._m=map;this._i=L.DomUtil.create('img','vov leaflet-zoom-hide');this._i.src='map.jpg?v='+VER;map.getPanes().overlayPane.appendChild(this._i);map.on('zoom viewreset moveend',this._u,this);this._u()},
+  onRemove(map){this._i.remove();map.off('zoom viewreset moveend',this._u,this)},
+  _u(){const m=this._m,p=(x,y)=>{const g=unproject(x,y);return m.latLngToLayerPoint([g.lat,g.lng])},o=p(0,0),a=p(1700,0),b=p(0,650),w=2600,h=994;
+    this._i.style.width=w+'px';this._i.style.height=h+'px';this._i.style.transform=`matrix(${(a.x-o.x)/w},${(a.y-o.y)/w},${(b.x-o.x)/h},${(b.y-o.y)/h},${o.x},${o.y})`;
+    this._i.style.display=m.getZoom()>=15?'block':'none'}});
+let ovl=null;
+function cityInit(){if(LM)return true;if(!window.L){$('hint').textContent='The city map could not load. Check your internet and try again.';return false}
+  LM=L.map('city',{zoomControl:true,attributionControl:true}).setView([43.6503,-79.3595],12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LM);
+  ovl=new (VOV(L))();ovl.addTo(LM);cityLayer=L.layerGroup().addTo(LM);
+  L.marker([43.6503,-79.3595],{title:'Distillery Winter Village'}).addTo(LM).bindTooltip('Winter Village');
+  LM.on('zoomend',()=>{if(LM.getZoom()>=17&&LM.getBounds().contains([43.6503,-79.3595])&&!liveOff){}});
+  cityDraw();return true}
+const dotIcon=(c,sz)=>L.divIcon({className:'',html:`<div class="cdot" style="width:${sz}px;height:${sz}px;background:${c}"></div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});
+function cityDraw(){if(!LM)return;cityLayer.clearLayers();
+  if(live)L.marker([live.lat,live.lng],{icon:dotIcon('#1a73e8',20),zIndexOffset:1000}).addTo(cityLayer).bindTooltip('You',{permanent:true,direction:'bottom',offset:[0,10]});
+  others().forEach(([k,v])=>L.marker([v.lat,v.lng],{icon:dotIcon(fcol(k),20)}).addTo(cityLayer).bindTooltip(esc(v.name||'Family'),{permanent:true,direction:'bottom',offset:[0,10]}))}
+function cityFit(){if(!LM)return;const pts=[[43.6503,-79.3595]];if(live)pts.push([live.lat,live.lng]);others().forEach(([k,v])=>pts.push([v.lat,v.lng]));
+  if(pts.length>1)LM.fitBounds(pts,{padding:[50,50],maxZoom:16});else LM.setView(pts[0],16)}
+function autoView(){if(autoSwitched||!live)return;const want=liveOff?'c':'v';if(want!==view)setView(want,true)}
 
 // ---- photo memories: stored only on this phone (IndexedDB) ----
 const PHO={};let idb=null;
