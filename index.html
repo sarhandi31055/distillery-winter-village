@@ -347,7 +347,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=21" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=22" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -419,7 +419,7 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 21, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 22, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
@@ -455,7 +455,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=21;
+const M=0.35, WALK=50, VER=22;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -1094,7 +1094,7 @@ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=
 // ---- light / dark mode: follows the phone until you pick one ----
 function applyTheme(){const t=S.theme||'auto';document.documentElement.style.colorScheme=t==='auto'?'':t;const dk=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);$('theme').textContent=dk?'☀ Light':'☾ Dark';$('theme').title=t==='auto'?'Following your phone':t==='light'?'Light mode':'Dark mode'}
 $('theme').onclick=()=>{const cur=S.theme||'auto',sysDark=matchMedia('(prefers-color-scheme: dark)').matches;
-  S.theme=cur==='auto'?(sysDark?'light':'dark'):(cur==='light'?'dark':'light');save();applyTheme();$('hint').textContent=S.theme==='light'?'Light mode on.':'Dark mode on.'};
+  S.theme=cur==='auto'?(sysDark?'light':'dark'):(cur==='light'?'dark':'light');save();applyTheme()};
 applyTheme();
 // ---- parking (Plan A to C) ----
 const PARK=[
@@ -1120,6 +1120,9 @@ $('fambtn').onclick=()=>{$('fammodal').hidden=false;if(typeof famList==='functio
 $('famclose').onclick=()=>{$('fammodal').hidden=true};
 $('fammodal').addEventListener('click',e=>{if(e.target===$('fammodal'))$('fammodal').hidden=true});
 setInterval(()=>$('fambtn').classList.toggle('on',!!fon),1000);
+
+// hints fade out after a few seconds so they don't cover the map (except while correcting position)
+(()=>{let t;new MutationObserver(()=>{clearTimeout(t);if($('hint').textContent&&!hereMode)t=setTimeout(()=>{if(!hereMode)$('hint').textContent=''},5000)}).observe($('hint'),{childList:true,characterData:true,subtree:true})})();
 
 sizeMap();draw();
 requestAnimationFrame(()=>focusOn(MID,false));
