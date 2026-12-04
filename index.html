@@ -103,19 +103,38 @@ input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(
 .chips button{min-height:36px;font-size:14px;border-radius:999px;padding:0 12px}
 .chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .cat{margin:12px 0 6px;font-size:15px;color:var(--dim)}
-.lg{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.lg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;list-style:none;min-height:48px}
+.lg::-webkit-details-marker{display:none}
+.lgd{margin:0}
+.chev{font-size:22px;color:var(--dim);transition:transform .15s}
+.lgd[open] .chev{transform:rotate(90deg)}
+.lgx{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;padding:4px 0 12px;align-items:start}
+.lgx .ph{border-radius:10px;overflow:hidden;font-size:36px;max-height:190px;aspect-ratio:auto;min-height:110px}
+.lgx .acts{margin-top:0}
+.lgx .acts .btn,.lgx .acts button{min-height:38px;font-size:14px;padding:0 10px}
+@media(max-width:420px){.lgx{grid-template-columns:minmax(0,1fr)}}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.rh h2{margin:0}
+.sm{min-height:36px;font-size:14px;padding:0 12px;background:var(--acc);color:#fff;border-color:var(--acc)}
+.acts .btn{min-height:40px;font-size:14px;padding:0 12px}
+.dir{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.35;cursor:default}
 .lg .num{width:32px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:13px}
 .lg .nm{font-weight:500;font-size:15px}
 .lg button{min-height:36px;font-size:13px;padding:0 10px}
 .lg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .foot{color:var(--dim);font-size:13px;margin:16px 0 0}
-.intro{position:fixed;inset:0;z-index:20;background:#0b1825cc;display:grid;place-items:center;padding:16px}
-.intro .box{background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;padding:20px;max-height:90vh;overflow:auto}
-.intro h3{margin:0 0 4px;font-size:22px}
-.intro ol{padding:0;margin:14px 0;list-style:none;display:grid;gap:12px}
-.intro li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
-.intro li span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--soft)}
-.intro button{width:100%;background:var(--acc);color:#fff;border-color:var(--acc);min-height:50px;font-size:17px}
+.tour{position:fixed;inset:0;z-index:30}
+.spot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px #0b1825c4;outline:3px solid #ffd54a;transition:all .3s ease;pointer-events:none}
+.tip{position:fixed;left:12px;right:12px;max-width:380px;background:var(--card);color:var(--ink);border-radius:16px;padding:14px 16px;box-shadow:0 8px 30px #0008;transition:top .3s ease,left .3s ease}
+.tip h3{margin:2px 0 4px;font-size:19px}
+.tip p{margin:0 0 12px;font-size:15px}
+.tstep{font-size:13px;color:var(--dim)}
+.tbtns{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px}
+.tbtns button{min-height:42px}
+.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ghost{background:transparent;border-color:transparent;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.spot,.tip{transition:none}}
 </style>
 </head>
 <body>
@@ -179,8 +198,8 @@ input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(
       <div id="out"></div>
     </div>
 
-    <div class="panel">
-      <h2>Your food route</h2>
+    <div class="panel" id="routepanel">
+      <div class="rh"><h2>Your food route</h2><button id="sugroute" class="sm">Suggested route</button></div>
       <p class="tot" id="tot"></p>
       <ul class="list" id="list"></ul>
       <div id="maybe"></div>
@@ -190,10 +209,10 @@ input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(
       <h2>Halal-friendly picks</h2>
       <p class="tot">From The Green Line's halal guide (Nov 2026) and vendor descriptions. Menus change, so please confirm at the cabin.</p>
       <div class="sugs" id="sugs"></div>
-      <p class="foot">Photos: The Green Line and Hungry 416. <button id="hidesug" style="min-height:32px;font-size:13px">Hide these picks</button></p>
+      <p class="foot">Photos: thedistillerywintervillage.com, The Green Line and Hungry 416. <button id="hidesug" style="min-height:32px;font-size:13px">Hide these picks</button></p>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="legendpanel">
       <h2>All cabins</h2>
       <input type="search" id="q" placeholder="Search by name or number" autocomplete="off">
       <div class="chips" id="chips"></div>
@@ -205,17 +224,13 @@ input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(
  </div>
 </main>
 
-<div class="intro" id="intro" hidden>
-  <div class="box" role="dialog" aria-labelledby="ih">
-    <h3 id="ih">Welcome to the Winter Village</h3>
-    <p class="meta" style="margin:0">Four things this map does for you:</p>
-    <ol>
-      <li><span>📍</span><div><b>Show my location</b><br>A blue dot follows you on the official map. If it's a little off, tap <b>Correct my position</b> and tap where you are.</div></li>
-      <li><span>🚼</span><div><b>Diaper emergency</b><br>One tap shows the closest public washroom with a change table, plus walking directions.</div></li>
-      <li><span>🍽</span><div><b>Build a food route</b><br>Add cabins from the picks or the full list. The map orders them into the shortest walking loop.</div></li>
-      <li><span>✅</span><div><b>Mark visited</b><br>The next stop updates as you go. There's a photo reminder and an optional rating at each stop.</div></li>
-    </ol>
-    <button id="introgo">Let's go</button>
+<div class="tour" id="tour" hidden>
+  <div class="spot" id="spot"></div>
+  <div class="tip" id="tip" role="dialog" aria-live="polite">
+    <div class="tstep" id="tstep"></div>
+    <h3 id="ttitle"></h3>
+    <p id="ttext"></p>
+    <div class="tbtns"><button id="tskip" class="ghost">Skip</button><span></span><button id="tback">Back</button><button id="tnext" class="pri">Next</button></div>
   </div>
 </div>
 
@@ -231,10 +246,42 @@ const SPOTS=RAW.map(([id,name,x,y,cat,h])=>({id:String(id),name,x,y,cat,h,food:t
 const BY=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
 const CATS=[['S','Savoury food'],['D','Sweets & desserts'],['C','Hot drinks'],['B','Bars & patios'],['P','Photo ops & attractions']];
 const TAGS={H:['tH','Halal option'],N:['tN','No meat'],A:['tA','Ask'],X:['tX','Not halal'],B:['tB','Alcohol']};
+const PHOTOS={
+'1':'https://gtprod1.blob.core.windows.net/tdwv/cabins/5a2d9521-1ad5-4bea-8cd9-5fa90259a2c2.webp',
+'2':'https://gtprod1.blob.core.windows.net/tdwv/cabins/ad2fda5c-64c3-404f-b115-8733c66b428e.webp',
+'4':'https://gtprod1.blob.core.windows.net/tdwv/cabins/real-empanda.webp',
+'5':'https://gtprod1.blob.core.windows.net/tdwv/cabins/fb0c6861-fe30-462a-8c24-45da24d8d6ec.webp',
+'7':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Japan%20Taco.webp',
+'10':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Demetres%20creme%20brulee%20crepe.webp',
+'11':'https://gtprod1.blob.core.windows.net/tdwv/cabins/26970154-9faa-4304-bb5c-df5607b5bb55.webp',
+'12':'https://gtprod1.blob.core.windows.net/tdwv/cabins/af69382a-ae1c-4076-af06-039909e02496.webp',
+'13':'https://gtprod1.blob.core.windows.net/tdwv/cabins/c18f5338-d014-4baf-b95e-96571fe5b22d.webp',
+'18':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Demetres%20monkey%20bread.webp',
+'20':'https://gtprod1.blob.core.windows.net/tdwv/cabins/be480df2-5d77-4386-a850-6f8a2936bfa2.webp',
+'21':'https://gtprod1.blob.core.windows.net/tdwv/cabins/acff2296-9a24-4b9c-bda5-1e8e1b4d8592.webp',
+'22':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Donut%20Princess.webp',
+'27':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Balzac_s%20cabin.webp',
+'29':'https://gtprod1.blob.core.windows.net/tdwv/cabins/dreamlandcottoncandyart.webp',
+'30':'https://gtprod1.blob.core.windows.net/tdwv/cabins/490b661f-1a9f-4e9c-9b02-c9eb6c310b90.webp',
+'31':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/ChocoBerry.webp',
+'36':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Eataly%20food.webp',
+'44':'https://gtprod1.blob.core.windows.net/tdwv/cabins/wimsicalcrispie.webp',
+'57':'https://gtprod1.blob.core.windows.net/tdwv/ChefsLaneCategor/3c63991a-c82d-48b0-8b5d-e413915a07b0.webp',
+'58':'https://gtprod1.blob.core.windows.net/tdwv/ChefsLaneCategor/b6f28bc6-982d-492e-983a-92fa14f6988f.webp',
+'59':'https://gtprod1.blob.core.windows.net/tdwv/ChefsLaneCategor/aa714d08-c3b2-40d7-9970-31437fb2a0a0.webp',
+'60':'https://gtprod1.blob.core.windows.net/tdwv/ChefsLaneCategor/3e741e03-5d04-4c3b-8074-cfbe0bcd9a9c.webp',
+'C':'https://gtprod1.blob.core.windows.net/tdwv/webgallery/Costa%20Rica%20APPROVED.webp',
+'E':'https://gtprod1.blob.core.windows.net/tdwv/icons/5921784c-e1d9-4ad0-9ab8-ee54f71922df.webp',
+'15':'https://enwhmgiyknf.exactdn.com/wp-content/uploads/2025/11/Screenshot-2025-11-24-at-1.42.46-PM.jpg?strip=all',
+'49':'https://thegreenline.to/wp-content/uploads/2026/11/7-1024x576.webp'
+};
+const NOTES={H:'Reported halal items on the menu. Ask which ones.',N:'No meat reported. Check for gelatin or alcohol in sweets.',A:'May contain pork, alcohol or gelatin. Ask before ordering.',X:'Serves pork or non-halal meat.',B:'Serves alcohol.'};
+const EMO={S:'🍽',D:'🍰',C:'☕',B:'🍷',P:'📸'};
+const photo=(id,em)=>`<div class="ph">${em||EMO[BY[id].cat]}${PHOTOS[id]?`<img src="${PHOTOS[id]}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`;
 const SUG=[
 ['2','🥟','Ask for the Island Bao, a halal jerk chicken bao.',''],
 ['20','🍢','Halal wagyu sandos, skewers and chicken. They also sell pork, so ask for the halal items.','https://enwhmgiyknf.exactdn.com/wp-content/uploads/2025/11/Screenshot-2025-11-24-at-1.45.35-PM.jpg?strip=all'],
-['4','🥟','Corn-crust empanadas, reported halal. Confirm at the cabin.',''],
+['4','🥟','Corn-crust empanadas. The official village site lists them as halal-certified.',''],
 ['7','🌮','Sushi tacos with soft-shell crab or shrimp.','https://thegreenline.to/wp-content/uploads/2026/11/8-1-1024x576.webp'],
 ['59','🐟','Crispy Amritsari-style fish pakora.',''],
 ['15','🥔','Spiral potato on a stick.','https://enwhmgiyknf.exactdn.com/wp-content/uploads/2025/11/Screenshot-2025-11-24-at-1.42.46-PM.jpg?strip=all'],
@@ -277,6 +324,7 @@ function plan(){
   const done=S.picks.filter(i=>S.ate[i]).map(i=>BY[i]).filter(Boolean);
   const todo=S.picks.filter(i=>!S.ate[i]);
   const start=here()||(done.length?done[done.length-1]:GATE);
+  if(S.manual){const o=(S.order||[]).filter(i=>todo.includes(i));todo.forEach(i=>{if(!o.includes(i))o.push(i)});return {done,todo:o.map(i=>BY[i]).filter(Boolean),start}}
   return {done,todo:order(todo,start),start};
 }
 const pos=p=>`left:${p.x/17}%;top:${p.y/6.5}%`;
@@ -299,7 +347,7 @@ function draw(){
   drawMap(P);
   $('nextsub').textContent=next?`${next.name} · ${meters(d(P.start,next))} m`:(S.picks.length?'all done':'add stops below');
   let tl=0,c=P.start;for(const q of P.todo){tl+=d(c,q);c=q}
-  $('tot').textContent=S.picks.length?`${P.done.length} of ${S.picks.length} visited${P.todo.length?` · about ${meters(tl)} m left, ${mins(tl)} min of walking`:''}. The order updates from your location.`:'';
+  $('tot').textContent=S.picks.length?`${P.done.length} of ${S.picks.length} visited${P.todo.length?` · about ${meters(tl)} m left, ${mins(tl)} min of walking`:''}. ${S.manual?'Your own order. Tap “Suggested route” for the shortest loop.':'Shortest loop from where you are. Use ↑ ↓ to change the order.'}`:'';
   $('list').innerHTML=S.picks.length?all.map(p=>{
     const k=P.todo.indexOf(p),dn=k<0,sc=S.sc[p.id]||{};
     return `<li class="it${dn?' isdone':''}${p===next?' isnext':''}" id="it-${p.id}">
@@ -308,6 +356,8 @@ function draw(){
       ${dn&&!S.pol[p.id]?`<div class="polnag">Reminder: take a photo here.</div>`:''}
       <div class="acts"><button class="ate${dn?' on':''}" data-ate="${p.id}">${dn?'Visited ✓':'Mark visited'}</button>
       <button class="pol${S.pol[p.id]?' on':''}" data-pol="${p.id}">${S.pol[p.id]?'Photo taken ✓':'Photo'}</button>
+      ${dn?'':`<a class="btn dir" href="${dirTo(p)}" target="_blank" rel="noopener">Get directions</a>`}
+      ${dn?'':`<button data-mv="${p.id}|-1" aria-label="Move up" ${k===0?'disabled':''}>↑</button><button data-mv="${p.id}|1" aria-label="Move down" ${k===P.todo.length-1?'disabled':''}>↓</button>`}
       <button data-pick="${p.id}">Remove</button></div>
       <details><summary>Rating and notes (optional)${sc.s?' · '+sc.s+'/5':''}</summary>
       <div class="score">${[1,2,3,4,5].map(v=>`<button data-sc="${p.id}|${v}" class="${sc.s==v?'on':''}" aria-label="${v} of 5">${v}</button>`).join('')}</div>
@@ -315,9 +365,10 @@ function draw(){
     :`<li class="empty">No stops yet. Add cabins from ${S.suggest?'the picks or ':''}the full list below, and the map orders them into the shortest walking loop.</li>`;
   const mb=(S.maybe||[]).map(i=>BY[i]).filter(Boolean);
   $('maybe').innerHTML=mb.length?`<h2 style="margin-top:16px">If there's time</h2><ul class="list">${mb.map(p=>{const near=P.todo.length?P.todo.reduce((a,b)=>d(a,p)<d(b,p)?a:b):null;return `<li class="it"><div class="top"><span class="n" style="background:transparent;border:2px dashed var(--acc);color:var(--acc)">B</span><div><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id}${near?` · ${meters(d(near,p))} m from ${esc(near.name)}`:''}</div></div><button data-show="${p.id}">Map</button></div><div class="acts"><button data-promote="${p.id}">Add to route</button></div></li>`}).join('')}</ul>`:'';
+  $('sugroute').hidden=!S.manual;
   $('sugpanel').hidden=!S.suggest;
   if(S.suggest)$('sugs').innerHTML=SUG.map(([id,em,txt,img])=>{const p=BY[id],on=S.picks.includes(id);
-    return `<div class="sug"><div class="ph">${em}${img?`<img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
+    return `<div class="sug">${photo(id,em)}<div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
     <button data-pick="${id}" class="${on?'on':''}">${on?'On route ✓':'Add to route'}</button><button data-show="${id}">Map</button></div></div>`}).join('');
   drawLegend();
 }
@@ -326,8 +377,10 @@ function drawLegend(){
   const F=[['all','All'],['halal','Halal-friendly'],['S','Savoury'],['D','Sweets'],['C','Drinks'],['P','Photo ops']];
   $('chips').innerHTML=F.map(([k,l])=>`<button data-f="${k}" class="${filt===k?'on':''}">${l}</button>`).join('');
   const ok=s=>(!q||s.name.toLowerCase().includes(q)||s.id.toLowerCase()===q)&&(filt==='all'||(filt==='halal'?['H','N'].includes(s.h):s.cat===filt));
+  const open=new Set([...document.querySelectorAll('.lgd[open]')].map(e=>e.dataset.id));
   const html=CATS.map(([c,label])=>{const rows=SPOTS.filter(s=>s.cat===c&&ok(s)).sort((a,b)=>(+a.id||999)-(+b.id||999)||a.id.localeCompare(b.id));
-    return rows.length?`<div class="cat">${label}</div>`+rows.map(s=>{const on=S.picks.includes(s.id);return `<div class="lg"><span class="num">${s.id}</span><div><div class="nm">${esc(s.name)}</div>${tag(s.h)}</div><button data-show="${s.id}">Map</button>${c==='B'?'<span></span>':`<button data-pick="${s.id}" class="${on?'on':''}">${on?'✓':'+ Route'}</button>`}</div>`}).join(''):''}).join('');
+    return rows.length?`<div class="cat">${label}</div>`+rows.map(s=>{const on=S.picks.includes(s.id),sg=SUG.find(x=>x[0]===s.id);return `<details class="lgd" data-id="${s.id}"${open.has(s.id)?' open':''}><summary class="lg"><span class="num">${s.id}</span><div><div class="nm">${esc(s.name)}</div>${tag(s.h)}${on?' <span class="tag tN">On route</span>':''}</div><span class="chev">›</span></summary>
+      <div class="lgx">${photo(s.id,sg&&sg[1])}<div><p class="meta" style="margin:0 0 8px">${esc(sg?sg[2]:(NOTES[s.h]||'Photo spot.'))}</p><div class="acts"><button data-show="${s.id}">Map</button>${c==='B'?'':`<button data-pick="${s.id}" class="${on?'on':''}">${on?'On route ✓':'+ Route'}</button>`}<a class="btn" href="${dirTo(s)}" target="_blank" rel="noopener">Directions</a></div></div></div></details>`}).join(''):''}).join('');
   $('legend').innerHTML=html||'<p class="empty">Nothing matches.</p>';
 }
 
@@ -360,6 +413,7 @@ $('zin').onclick=()=>zoomAt(1.35);$('zout').onclick=()=>zoomAt(1/1.35);
 $('home').onclick=()=>{follow=false;sizeMap();focusOn(MID)};
 
 // ---- buttons ----
+const dirTo=p=>{const g=unproject(p.x,p.y);return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+g.lat.toFixed(6)+','+g.lng.toFixed(6)};
 const gmaps=q=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent(q);
 $('bwc').onclick=()=>{
   const from=here()||plan().todo[0]||null;
@@ -374,8 +428,37 @@ $('bnext').onclick=()=>{const n=plan().todo[0];if(!n){$('q').focus();return}sel=
 $('here').onclick=()=>{hereMode=!hereMode;$('here').classList.toggle('on',hereMode);$('hint').textContent=hereMode?'Tap the map exactly where you are standing.':''};
 $('q').addEventListener('input',drawLegend);
 $('hidesug').onclick=()=>{S.suggest=false;save();draw()};
-$('how').onclick=()=>{$('intro').hidden=false};
-$('introgo').onclick=()=>{$('intro').hidden=true;S.intro=true;save()};
+// ---- guided tour ----
+const TOUR=[
+['wrap','The map','This is the official village map. Pinch or use + and − to zoom, and drag to move around. Numbers on the map are your food stops in order.'],
+['gps','Show my location','Tap this and allow location. A blue dot follows you as you walk. If you are far away, the map waits on the village until you arrive.'],
+['here','Correct my position','If the dot looks a little off, tap this, then tap where you are really standing. Two corrections in different spots make it accurate.'],
+['bwc','Diaper emergency','One tap finds the closest public washroom with a change table and gives you walking directions.'],
+['bnext','Next food stop','Shows your next stop on the map and how far away it is.'],
+['routepanel','Your food route','Your stops, in the shortest walking loop. Use ↑ ↓ to change the order, “Suggested route” to reset it, and “Get directions” to walk to one stop right now.'],
+['legendpanel','All cabins','Every cabin on the map, grouped by type. Tap a row to see its photo, halal info, and buttons for Map, + Route and Directions.'],
+['how','How to use','Open this tour again any time from here.']];
+let ti=0;
+function tourShow(){const [id,t,x]=TOUR[ti],el=$(id);if(!el)return tourEnd();
+  el.scrollIntoView({block:el.offsetHeight>innerHeight*.6?'start':'center',behavior:'auto'});
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),pad=6,sp=$('spot'),tip=$('tip');
+    const top=Math.max(r.top-pad,4),bot=Math.min(r.bottom+pad,innerHeight-4);
+    Object.assign(sp.style,{left:(r.left-pad)+'px',top:top+'px',width:(r.width+pad*2)+'px',height:(bot-top)+'px'});
+    $('tstep').textContent=`${ti+1} of ${TOUR.length}`;$('ttitle').textContent=t;$('ttext').textContent=x;
+    $('tback').disabled=ti===0;$('tnext').textContent=ti===TOUR.length-1?'Done':'Next';
+    const th=tip.offsetHeight,tw=Math.min(380,innerWidth-24);
+    let ty=bot+12;if(ty+th>innerHeight-8)ty=top-th-12;if(ty<8)ty=Math.min(innerHeight-th-8,Math.max(8,bot-th-12));
+    const tx=Math.min(Math.max(12,r.left),innerWidth-tw-12);
+    tip.style.top=ty+'px';tip.style.left=tx+'px';tip.style.right='auto';tip.style.width=tw+'px';});
+}
+function tourStart(){ti=0;$('tour').hidden=false;tourShow();$('tnext').focus()}
+function tourEnd(){$('tour').hidden=true;S.tour2=true;save()}
+$('tnext').onclick=()=>{if(ti<TOUR.length-1){ti++;tourShow()}else tourEnd()};
+$('tback').onclick=()=>{if(ti>0){ti--;tourShow()}};
+$('tskip').onclick=tourEnd;
+$('how').onclick=tourStart;
+addEventListener('resize',()=>{if(!$('tour').hidden)tourShow()});
+addEventListener('keydown',e=>{if($('tour').hidden)return;if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight')$('tnext').click();if(e.key==='ArrowLeft')$('tback').click()});
 
 MI.addEventListener('click',e=>{
   if(!hereMode)return;
@@ -391,6 +474,8 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.f){filt=t.dataset.f;drawLegend();}
   else if(t.dataset.pick){const i=t.dataset.pick;S.picks=S.picks.includes(i)?S.picks.filter(x=>x!==i):S.picks.concat(i);S.maybe=(S.maybe||[]).filter(x=>x!==i);save();draw();}
+  else if(t.dataset.mv){const [i,dv]=t.dataset.mv.split('|');const o=plan().todo.map(p=>p.id),k=o.indexOf(i),j=k+(+dv);if(k<0||j<0||j>=o.length)return;[o[k],o[j]]=[o[j],o[k]];S.order=o;S.manual=true;save();draw();const el=$('it-'+i);el&&el.scrollIntoView({block:'nearest'});}
+  else if(t.id==='sugroute'){S.manual=false;S.order=[];save();draw();}
   else if(t.dataset.promote){const i=t.dataset.promote;S.maybe=S.maybe.filter(x=>x!==i);if(!S.picks.includes(i))S.picks=S.picks.concat(i);save();draw();}
   else if(t.dataset.ate){const i=t.dataset.ate;if(S.ate[i])delete S.ate[i];else S.ate[i]=Date.now();save();draw();}
   else if(t.dataset.pol){const i=t.dataset.pol;S.pol[i]=!S.pol[i];save();draw();}
@@ -413,6 +498,8 @@ function fit(){const L=[1e-3,3e4,3e4];
     for(let k=0;k<3;k++){Mx[k][k]+=L[k];v[k]+=L[k]*p[k]}
     (S.cal||[]).forEach(c=>{const g=toGrid(c.lat,c.lng),f=[1,g[0],g[1]];for(let a=0;a<3;a++){v[a]+=f[a]*c[ax];for(let b=0;b<3;b++)Mx[a][b]+=f[a]*f[b]}});
     TH[ax]=solve3(Mx,v)})}
+function unproject(x,y){const a=TH.x,b=TH.y,det=a[1]*b[2]-a[2]*b[1],X=x-a[0],Y=y-b[0],gx=(X*b[2]-a[2]*Y)/det,gy=(a[1]*Y-b[1]*X)/det;
+  const E=gx*Math.cos(R)+gy*Math.sin(R),N=gx*Math.sin(R)-gy*Math.cos(R);return {lat:A.lat+N/110574,lng:A.lng+E/(111320*Math.cos(A.lat*Math.PI/180))}}
 function project(lat,lng){const g=toGrid(lat,lng);return {x:TH.x[0]+TH.x[1]*g[0]+TH.x[2]*g[1],y:TH.y[0]+TH.y[1]*g[0]+TH.y[2]*g[1]}}
 fit();
 const distKm=(lat,lng)=>{const dx=(lng+79.3595)*111320*Math.cos(0.7618),dy=(lat-43.6503)*110574;return Math.hypot(dx,dy)/1000};
@@ -438,7 +525,7 @@ $('gps').onclick=()=>{
 sizeMap();draw();
 requestAnimationFrame(()=>focusOn(MID,false));
 addEventListener('resize',()=>{const h=getH();sizeMap();focusOn(MID,false)});
-if(!S.intro)$('intro').hidden=false;
+if(!S.tour2)setTimeout(tourStart,400);
 }
 </script>
 </body>
