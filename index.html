@@ -250,7 +250,7 @@ const GATE={x:838,y:92}, MID={x:860,y:300};
 
 const KEY='dwv-raid-gps-v1';
 let S={picks:[],maybe:[],ate:{},pol:{},sc:{},me:null,cal:[],suggest:true,intro:false};
-try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){if(j.suggest===undefined&&(j.picks||[]).length)j.suggest=false;S=Object.assign(S,j)}}catch(e){}
 {const u=new URLSearchParams(location.search),ok=v=>(v||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>BY[x]);
  const a=ok(u.get('stops')),b=ok(u.get('extra'));
  if(a.length||b.length){S.picks=[...new Set(S.picks.concat(a))];S.maybe=[...new Set((S.maybe||[]).concat(b))].filter(x=>!S.picks.includes(x));S.suggest=false;
