@@ -314,6 +314,16 @@ button:disabled{opacity:.35;cursor:default}
  .fabs small{display:block;font-size:11px!important}
  .fabs .diaper{width:28px!important;height:21px!important;flex:none}
 }
+
+.fm{position:fixed;inset:0;z-index:24;background:#0b1825b3;display:flex;align-items:flex-end;justify-content:center}
+.fm[hidden]{display:none}
+.fmbox{background:var(--bg);width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -10px 30px #0006;animation:fmup .25s ease-out}
+@media(min-width:960px){.fm{align-items:center}.fmbox{border-radius:20px}}
+@keyframes fmup{from{transform:translateY(40px);opacity:0}}
+.fmbox .panel{padding:18px 16px 16px}
+#fambtn{position:relative}
+#fambtn.on::after{content:"";position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#2ecc71;border:2px solid #fff}
+@media(max-width:959px){#mapsec #fambtn{width:44px;height:44px;padding:0;border-radius:50%;font-size:0}#mapsec #fambtn::before{content:"👪";font-size:21px;line-height:44px}}
 </style>
 </head>
 <body>
@@ -335,7 +345,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=19" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=20" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -344,6 +354,7 @@ button:disabled{opacity:.35;cursor:default}
     <button class="gps" id="gps">Show my location</button>
     <div class="mapbar">
       <button class="here grow" id="here">Correct my position</button>
+      <button id="fambtn" aria-label="Family sharing">👪 Family sharing</button>
       <button id="home">Center on village</button>
       <button id="zout" aria-label="Zoom out">−</button>
       <button id="zin" aria-label="Zoom in">+</button>
@@ -367,18 +378,6 @@ button:disabled{opacity:.35;cursor:default}
 </header>
     <div class="panel" id="outpanel">
       <div id="out"></div>
-    </div>
-
-    <div class="panel" id="fampanel">
-      <div class="rh"><h2>Family sharing</h2><button id="famreset" class="sm" style="background:var(--card);color:var(--acc)">↻ Reconnect</button></div>
-      <div class="seg" id="roomseg"><button data-room="SNOW7K4Q">Dec 4 Room</button><button data-room="SNOW6DEC">Dec 6 Room</button></div>
-      <div class="fset">
-        <label>Your family name<input type="text" id="famname" maxlength="24" placeholder="e.g. The Jans" autocomplete="off"></label>
-        <label>Room code<input type="text" id="famcode" maxlength="12" placeholder="e.g. SNOW42" autocomplete="off"></label>
-      </div>
-      <div class="frow"><button class="pri" id="famgo">Start sharing</button><button id="famlink">Share link</button><button id="famnew">New code</button></div>
-      <p class="fstat" id="famstat">Both families use the same room code to see each other live on the map.</p>
-      <ul class="list" id="famlist" style="margin-top:10px"></ul>
     </div>
 
     <div class="panel" id="routepanel">
@@ -418,13 +417,26 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 19, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 20, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
 </main>
 
 <div class="sheet" id="sheet" hidden></div>
+<div class="fm" id="fammodal" hidden><div class="fmbox">
+    <div class="panel" id="fampanel">
+      <div class="rh"><h2>👪 Family sharing</h2><div style="display:flex;gap:6px"><button id="famreset" class="sm" style="background:var(--card);color:var(--acc)">↻ Reconnect</button><button class="x" id="famclose" aria-label="Close">✕</button></div></div>
+      <div class="seg" id="roomseg"><button data-room="SNOW7K4Q">Dec 4 Room</button><button data-room="SNOW6DEC">Dec 6 Room</button></div>
+      <div class="fset">
+        <label>Your family name<input type="text" id="famname" maxlength="24" placeholder="e.g. The Jans" autocomplete="off"></label>
+        <label>Room code<input type="text" id="famcode" maxlength="12" placeholder="e.g. SNOW42" autocomplete="off"></label>
+      </div>
+      <div class="frow"><button class="pri" id="famgo">Start sharing</button><button id="famlink">Share link</button><button id="famnew">New code</button></div>
+      <p class="fstat" id="famstat">Both families use the same room code to see each other live on the map.</p>
+      <ul class="list" id="famlist" style="margin-top:10px"></ul>
+    </div>
+</div></div>
 <div class="jn" id="join" hidden><div class="box"><h3>Join the family map</h3><p class="meta" style="margin:0" id="jtext"></p>
   <input type="text" id="jname" maxlength="24" placeholder="Your family name, e.g. The Jans" autocomplete="off">
   <button class="pri" id="jgo">Join and share my location</button><button class="ghost" id="jno" style="margin-top:6px">Not now</button></div></div>
@@ -441,7 +453,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=19;
+const M=0.35, WALK=50, VER=20;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -786,7 +798,7 @@ const TOUR=[
 ['gps','Show my location','Tap this and allow location. A blue dot follows you as you walk. If you are far away, the map waits on the village until you arrive.'],
 ['here','Correct my position','If the dot looks a little off, tap this, then tap where you are really standing. Two corrections in different spots make it accurate.'],
 ['bwc','Diaper emergency','One tap finds the closest public washroom with a change table and gives you walking directions.'],
-['fampanel','Family sharing','Both families type the same room code and tap Start sharing. You will see each other as coloured dots on the map. Tap Share link to send the code.'],
+['fambtn','Family sharing','Tap 👪 to open family sharing. Both families pick the same room and tap Start sharing. You will see each other as coloured dots on the map. Tap Share link to send the code.'],
 ['bnext','Next food stop','Shows your next stop on the map and how far away it is.'],
 ['routepanel','Your food route','Your stops, in the shortest walking loop. Use ↑ ↓ to change the order and “Get directions” to walk to one stop. Tap “Add photo” at each stop to pin your picture on the map, then make a memory card at the end.'],
 ['routepanel','Polaroid photos','At each stop tap “Add photo” to take or pick a picture. It is pinned on the map as a little Polaroid, and “Make our memory card” turns them all into one picture to save or share. Photos stay on your phone.'],
@@ -1100,6 +1112,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pkmap],[da
   pkSheet(c)});
 (()=>{const add=()=>{if(typeof project!=='function')return;let h='';for(const k of PARK){const q=project(k[4],k[5]);if(q.x>15&&q.x<1685&&q.y>15&&q.y<635)h+=`<button class="hit p" data-pk="${k[0]}" style="${pos(q)}" aria-label="Parking plan ${k[0]}">P${k[0]}</button>`}
   if(h)$('hits').insertAdjacentHTML('beforeend',h)};try{add()}catch(e){}})();
+
+// ---- family sharing popup ----
+$('fambtn').onclick=()=>{$('fammodal').hidden=false;if(typeof famList==='function')famList()};
+$('famclose').onclick=()=>{$('fammodal').hidden=true};
+$('fammodal').addEventListener('click',e=>{if(e.target===$('fammodal'))$('fammodal').hidden=true});
+setInterval(()=>$('fambtn').classList.toggle('on',!!fon),1000);
 
 sizeMap();draw();
 requestAnimationFrame(()=>focusOn(MID,false));
