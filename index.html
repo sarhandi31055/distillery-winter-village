@@ -31,7 +31,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 @keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
 .hero{position:relative;z-index:1;height:300px;background:#0b1d36;overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px))}
-@media(max-width:700px){.moon{display:none}.bub{font-size:12px}.hero{height:330px}.hero .scene{top:auto;bottom:0;height:240px}}
+@media(max-width:700px){.moon{display:none}.bub{font-size:10px}.hero{height:330px}.hero .scene{top:auto;bottom:0;height:240px}}
 .hero .scene{position:absolute;inset:0;width:100%;height:100%}
 .hero .t{text-shadow:0 2px 8px #0b1d36}
 .bulb{animation:tw 2.4s steps(1) infinite}.b1{animation-delay:-.8s}.b2{animation-delay:-1.6s}
@@ -42,7 +42,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .wk svg{display:block;image-rendering:pixelated;shape-rendering:crispEdges}
 .wk .fA{animation:fa .5s steps(1) infinite}.wk .fB{animation:fb .5s steps(1) infinite}
 @keyframes fa{50%{opacity:0}}@keyframes fb{0%{opacity:0}50%{opacity:1}}
-.bub{position:absolute;bottom:calc(100% + 8px);left:-6px;background:#fff;color:#13202d;font:600 12.5px/1.25 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:6px 9px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 8px #0006;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.bub{position:absolute;bottom:calc(100% + 6px);left:-6px;background:#fff;color:#13202d;font:600 10.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:4px 7px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 8px #0006;opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
 .bub::after{content:"";position:absolute;left:18px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
 .bub.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.wk,.bulb,.wk .fA,.wk .fB{animation:none}.wk .fB{opacity:0}.wk{transform:translateX(var(--x0))}}
@@ -370,7 +370,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=27" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=28" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -442,7 +442,7 @@ button:disabled{opacity:.35;cursor:default}
       <p class="foot" style="padding:0">Ride-share drop-off is on Trinity St, just north of Mill St. You can also <a href="https://clicknpark.com/parking-toronto/distillery-winter-village" target="_blank" rel="noopener">reserve a spot on clicknpark</a> (the village's parking partner). Lots from the Distillery's official FAQ. Walk times are estimates from ParkingNova. Rates change, so check the posted sign. You can pay with the Green P app.</p>
     </div>
 
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 27, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 28, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
@@ -478,7 +478,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=27;
+const M=0.35, WALK=50, VER=28;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
