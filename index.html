@@ -1,151 +1,270 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><title>Distillery Winter Village Map</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f2a47">
+<title>Distillery Winter Village Map</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--panel:light-dark(#f4f6f8,#1c2025);--line:light-dark(#d9dee4,#2e343b);--ink:light-dark(#14181d,#eef1f4);--dim:light-dark(#5b6570,#9aa4ae);--acc:light-dark(#0b63ce,#5aa2ff);--accink:#fff;--ok:light-dark(#137a3c,#4cc27a);--warn:light-dark(#9a5b00,#f0b45a)}
+:root{color-scheme:light dark;--bg:light-dark(#eaf3fb,#0d1b2b);--card:light-dark(#ffffff,#152638);--soft:light-dark(#f2f6fa,#1b3047);--line:light-dark(#d6e0ea,#2a3f56);--ink:light-dark(#13202d,#eef4fa);--dim:light-dark(#566676,#9fb2c4);--acc:light-dark(#0b63ce,#62a8ff);--red:#c8361d;--green:#137a3c;--warn:light-dark(#8a5300,#f0b45a)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{background:var(--bg)}
-body{color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip;margin:0}
-.band{padding-block:calc(12px + env(safe-area-inset-top,0px)) 12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:900px;margin:0 auto}
-h1{font:700 24px/1.2 inherit;margin:2px 0 0}
-.sub{color:var(--dim);font-size:14px;margin:0 0 10px}
-h2{font-size:19px;margin:24px 0 8px}
-.mapwrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:12px;background:#cfe3f3;height:calc(var(--h) + 2px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.mapin{position:relative;height:var(--h);width:calc(var(--h)*2.6157)}
+body{margin:0;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 2px #8ab;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+.hero{position:relative;z-index:1;height:150px;background:linear-gradient(#0f2a47,#2c5d8f);overflow:hidden;margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.hero .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:60%}
+.hero .deco{position:absolute;right:max(3vw,10px);bottom:4px;height:118px;width:auto;aspect-ratio:335/128}
+@media(max-width:700px){.hero{height:212px}.hero .deco{height:92px}}
+.hero .t{position:absolute;left:max(4vw,16px);top:calc(18px + env(safe-area-inset-top,0px));right:130px;color:#fff;max-width:620px}
+.hero h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.1}
+.hero p{margin:4px 0 0;font-size:14px;color:#d8e8f7}
+.howbtn{position:absolute;right:max(4vw,16px);top:calc(16px + env(safe-area-inset-top,0px));background:#ffffff26;color:#fff;border:1px solid #ffffff66;min-height:38px;font-size:14px}
+.wrapall{position:relative;z-index:1;padding:12px max(3vw,16px) 28px;max-width:1500px;margin:0 auto}
+.grid{display:grid;gap:16px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);align-items:start}.left{position:sticky;top:12px}}
+.mapwrap{position:relative;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#cfe3f3;height:var(--wh,340px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.mapin{position:relative;height:var(--h);width:calc(var(--h)*2.6157);overflow:hidden}
 .mapin img{position:absolute;inset:0;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
 .mapin svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .mk{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font:700 12px/1 inherit;pointer-events:none}
 .stop{width:26px;height:26px;background:#0b63ce;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .stop.done{background:#6b7480}
-.stop.next{width:32px;height:32px;font-size:15px;background:#d4380d}
+.stop.next{width:32px;height:32px;font-size:15px;background:var(--red)}
 .stop.maybe{width:22px;height:22px;background:#fff;color:#0b63ce;border:2px dashed #0b63ce;font-size:11px}
-.wc{width:30px;height:30px;background:#fff;color:#14181d;border:2px solid #14181d;font-size:15px}
-.wc.hot{background:#137a3c;border-color:#fff;color:#fff;width:38px;height:38px}
+.wc{width:30px;height:30px;background:#fff;color:#13202d;border:2px solid #13202d;font-size:11px}
+.wc.hot{background:var(--green);border-color:#fff;color:#fff;width:38px;height:38px}
+.sel{transform:translate(-50%,-100%);border-radius:10px;background:#13202d;color:#fff;padding:6px 9px;font:600 13px/1.2 inherit;white-space:nowrap;box-shadow:0 2px 8px #0007}
+.sel::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#13202d}
 .me{width:20px;height:20px;background:#6b7480;border:3px solid #fff;box-shadow:0 1px 4px #0006}
 .me.live{background:#1a73e8}
 .acc{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#1a73e822;border:1px solid #1a73e866;pointer-events:none}
-button,.btn{font:600 15px/1.1 inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button,.btn{font:600 15px/1.15 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:active,.btn:active{opacity:.8}
 button:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.gps{width:100%;margin-top:8px;min-height:50px;font-size:16px;background:var(--acc);border-color:var(--acc);color:var(--accink)}
-.gps.on{background:var(--panel);color:var(--acc)}
+.gps{width:100%;margin-top:8px;min-height:50px;font-size:16px;background:var(--acc);border-color:var(--acc);color:#fff}
+.gps.on{background:var(--card);color:var(--acc)}
 .mapbar{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.mapbar #here{flex:1 1 auto}
-.here.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.mapbar .grow{flex:1 1 9em}
+.here.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .hint{font-size:14px;color:var(--acc);margin:6px 2px 0;min-height:1em}
-.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .big button{min-height:64px;font-size:16px;flex-direction:column;gap:3px;padding:8px}
-.big small{font-weight:400;font-size:13px;opacity:.85}
-.bwc{background:#137a3c;color:#fff;border-color:#137a3c}
-.bnext{background:#d4380d;color:#fff;border-color:#d4380d}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.big small{font-weight:400;font-size:13px;opacity:.9}
+.bwc{background:var(--green);color:#fff;border-color:var(--green)}
+.big .bwc{min-height:96px;font-size:18px}
+.diaper{width:52px;height:39px}
+.big .bnext{min-height:96px;font-size:18px}
+.bnext{background:var(--red);color:#fff;border-color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .card .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.panel:first-child{margin-top:0}
+h2{font-size:19px;margin:0 0 8px}
 .list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.it{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.it.isnext{border:2px solid #d4380d}
+.it{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.it.isnext{border:2px solid var(--red)}
 .it.isdone{opacity:.6}
 .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
-.n{width:30px;height:30px;border-radius:50%;background:#0b63ce;color:#fff;display:grid;place-items:center;font-weight:700}
-.isnext .n{background:#d4380d}
+.n{width:30px;height:30px;border-radius:50%;background:#0b63ce;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.isnext .n{background:var(--red)}
 .isdone .n{background:#6b7480}
 .nm{font-weight:600;line-height:1.25}
 .meta{font-size:13px;color:var(--dim)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .acts button{min-height:40px;font-size:14px;padding:0 12px}
-.ate.on{background:var(--ok);color:#fff;border-color:var(--ok)}
-.pol.on{color:var(--ok);border-color:var(--ok)}
+.ate.on{background:var(--green);color:#fff;border-color:var(--green)}
+.pol.on{color:var(--green);border-color:var(--green)}
 .polnag{margin-top:8px;font-size:14px;color:var(--warn)}
 details{margin-top:6px}
 summary{cursor:pointer;color:var(--dim);font-size:14px;min-height:32px;display:flex;align-items:center}
-.score{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:6px}
-.dots{display:flex;gap:6px}
-.dots button{width:40px;min-height:36px;padding:0;font-size:14px}
-.dots button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
-.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:6px;margin-top:10px;max-height:60vh;overflow:auto}
-.pk{justify-content:flex-start;text-align:left;font-weight:400;min-height:44px;padding:6px 10px}
-.pk.on{border-color:var(--acc);color:var(--acc);font-weight:600}
-.pk i{font-style:normal;color:var(--dim);margin-left:auto;padding-left:8px;white-space:nowrap}
-.empty{color:var(--dim);border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center}
-.foot{color:var(--dim);font-size:13px;margin:22px 0 30px}
+.score{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.score button{width:40px;min-height:36px;padding:0;font-size:14px}
+.score button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+input[type=text],input[type=search]{font:16px inherit;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .tot{font-size:14px;color:var(--dim);margin:0 0 8px}
+.empty{color:var(--dim);border:1px dashed var(--line);border-radius:12px;padding:16px;text-align:center}
+.sugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sug{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);display:flex;flex-direction:column}
+.ph{aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;font-size:44px;position:relative}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sug .b{padding:8px 10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.sug .nm{font-size:15px}
+.sug p{margin:0;font-size:13px;color:var(--dim);flex:1}
+.sug button{min-height:38px;font-size:14px;margin-top:4px}
+.sug button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tH{background:#d8f3e2;color:#0d5a2c}.tN{background:#e4eefb;color:#164a8a}.tA{background:#fdf0d6;color:#7a4a00}.tX{background:#f6dcd7;color:#8a2412}.tB{background:#ece6f6;color:#4d3483}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{min-height:36px;font-size:14px;border-radius:999px;padding:0 12px}
+.chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cat{margin:12px 0 6px;font-size:15px;color:var(--dim)}
+.lg{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.lg .num{width:32px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-weight:700;font-size:13px}
+.lg .nm{font-weight:500;font-size:15px}
+.lg button{min-height:36px;font-size:13px;padding:0 10px}
+.lg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.foot{color:var(--dim);font-size:13px;margin:16px 0 0}
+.intro{position:fixed;inset:0;z-index:20;background:#0b1825cc;display:grid;place-items:center;padding:16px}
+.intro .box{background:var(--card);color:var(--ink);border-radius:18px;max-width:440px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.intro h3{margin:0 0 4px;font-size:22px}
+.intro ol{padding:0;margin:14px 0;list-style:none;display:grid;gap:12px}
+.intro li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start}
+.intro li span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--soft)}
+.intro button{width:100%;background:var(--acc);color:#fff;border-color:var(--acc);min-height:50px;font-size:17px}
 </style>
-</head><body>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
 
-<div class="band">
-  <h1>Distillery Winter Village</h1>
-  <p class="sub">Cabins open 11 AM to 9 PM Mon to Thu and Sun, 11 AM to 10 PM Fri and Sat.</p>
+<header class="hero">
+  <svg class="hills" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 112 Q200 78 420 104 T820 96 T1200 100 V150 H0Z" fill="#cfe2f3"/>
+    <path d="M0 128 Q260 104 520 124 T1000 116 T1200 122 V150 H0Z" fill="#fff"/>
+    </svg>
+  <svg class="deco" viewBox="815 22 335 128" aria-hidden="true"><g transform="translate(860 40)">
+      <rect x="-5" y="78" width="10" height="16" fill="#6b4226"/>
+      <path d="M0 0 L-26 34 H-12 L-34 62 H-16 L-40 86 H40 L16 62 H34 L12 34 H26Z" fill="#1d6b3a"/>
+      <path d="M-14 36 Q0 44 14 36 M-22 64 Q0 74 22 64" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+      <circle cx="-10" cy="50" r="3.5" fill="#e33"/><circle cx="12" cy="56" r="3.5" fill="#fc3"/><circle cx="-18" cy="78" r="3.5" fill="#39f"/><circle cx="20" cy="80" r="3.5" fill="#e33"/>
+      <path d="M0 -10 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#fc3"/>
+    </g>
+    <g transform="translate(990 80)">
+      <circle cx="0" cy="40" r="20" fill="#fff" stroke="#c9d9e8"/><circle cx="0" cy="12" r="14" fill="#fff" stroke="#c9d9e8"/>
+      <rect x="-11" y="-12" width="22" height="12" fill="#13202d"/><rect x="-15" y="-2" width="30" height="4" fill="#13202d"/>
+      <circle cx="-5" cy="9" r="2" fill="#13202d"/><circle cx="5" cy="9" r="2" fill="#13202d"/><path d="M0 13 l10 3 -10 2z" fill="#f80"/>
+      <path d="M-12 22 Q0 28 12 22" stroke="#c8361d" stroke-width="5" fill="none"/><circle cx="0" cy="36" r="2" fill="#13202d"/><circle cx="0" cy="45" r="2" fill="#13202d"/>
+    </g>
+    <g transform="translate(1110 70)">
+      <circle cx="0" cy="48" r="22" fill="#c8361d"/><rect x="-22" y="44" width="44" height="7" fill="#13202d"/><rect x="-6" y="43" width="12" height="9" fill="#fc3"/>
+      <circle cx="0" cy="18" r="13" fill="#f4c7a1"/><path d="M-13 22 Q0 46 13 22 Q0 30 -13 22" fill="#fff"/>
+      <path d="M-14 12 Q0 -16 18 4 L24 16 Q12 8 -14 12Z" fill="#c8361d"/><circle cx="25" cy="17" r="5" fill="#fff"/><rect x="-15" y="8" width="30" height="6" rx="3" fill="#fff"/>
+      <circle cx="-4" cy="17" r="1.6" fill="#13202d"/><circle cx="4" cy="17" r="1.6" fill="#13202d"/>
+    </g>
+  </svg>
+  <div class="t"><h1>Distillery Winter Village</h1><p>Cabins open 11 AM to 9 PM, and to 10 PM on Fri and Sat.</p></div>
+  <button class="howbtn" id="how">How to use</button>
+</header>
 
-  <div class="mapwrap" id="wrap" style="--h:360px">
-    <div class="mapin" id="mapin">
-      <img src="map.jpg" alt="Official Distillery Winter Village map" id="mapimg">
-      <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
-      <div id="marks"></div>
+<main class="wrapall">
+ <div class="grid">
+  <section class="left">
+    <div class="mapwrap" id="wrap">
+      <div class="mapin" id="mapin" style="--h:340px">
+        <img src="map.jpg" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
+        <div id="marks"></div>
+      </div>
     </div>
+    <button class="gps" id="gps">Show my location</button>
+    <div class="mapbar">
+      <button class="here grow" id="here">Correct my position</button>
+      <button id="home">Center on village</button>
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zin" aria-label="Zoom in">+</button>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <section class="right">
+    <div class="panel">
+      <div class="big">
+        <button class="bwc" id="bwc"><svg class="diaper" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 10 Q32 4 58 10 L56 22 Q50 42 32 44 Q14 42 8 22Z" fill="#fff" stroke="#0d5a2c" stroke-width="2.5"/><path d="M6 10 Q32 4 58 10 L58 16 Q32 10 6 16Z" fill="#bfe8ff" stroke="#0d5a2c" stroke-width="2.5" stroke-linejoin="round"/><rect x="2" y="12" width="10" height="9" rx="3" fill="#ffd0e0" stroke="#0d5a2c" stroke-width="2"/><rect x="52" y="12" width="10" height="9" rx="3" fill="#ffd0e0" stroke="#0d5a2c" stroke-width="2"/><circle cx="25" cy="26" r="2.3" fill="#13202d"/><circle cx="39" cy="26" r="2.3" fill="#13202d"/><path d="M27 32 Q32 36 37 32" stroke="#13202d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="20" cy="31" r="2.6" fill="#ff9fb8" opacity=".8"/><circle cx="44" cy="31" r="2.6" fill="#ff9fb8" opacity=".8"/></svg>Diaper emergency<small id="wcsub">nearest change table</small></button>
+        <button class="bnext" id="bnext">Next food stop<small id="nextsub">add stops below</small></button>
+      </div>
+      <div id="out"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Your food route</h2>
+      <p class="tot" id="tot"></p>
+      <ul class="list" id="list"></ul>
+      <div id="maybe"></div>
+    </div>
+
+    <div class="panel" id="sugpanel" hidden>
+      <h2>Halal-friendly picks</h2>
+      <p class="tot">From The Green Line's halal guide (Nov 2026) and vendor descriptions. Menus change, so please confirm at the cabin.</p>
+      <div class="sugs" id="sugs"></div>
+      <p class="foot">Photos: The Green Line and Hungry 416. <button id="hidesug" style="min-height:32px;font-size:13px">Hide these picks</button></p>
+    </div>
+
+    <div class="panel">
+      <h2>All cabins</h2>
+      <input type="search" id="q" placeholder="Search by name or number" autocomplete="off">
+      <div class="chips" id="chips"></div>
+      <div id="legend"></div>
+      <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
+    </div>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops and notes stay on this phone only.</p>
+  </section>
+ </div>
+</main>
+
+<div class="intro" id="intro" hidden>
+  <div class="box" role="dialog" aria-labelledby="ih">
+    <h3 id="ih">Welcome to the Winter Village</h3>
+    <p class="meta" style="margin:0">Four things this map does for you:</p>
+    <ol>
+      <li><span>📍</span><div><b>Show my location</b><br>A blue dot follows you on the official map. If it's a little off, tap <b>Correct my position</b> and tap where you are.</div></li>
+      <li><span>🚼</span><div><b>Diaper emergency</b><br>One tap shows the closest public washroom with a change table, plus walking directions.</div></li>
+      <li><span>🍽</span><div><b>Build a food route</b><br>Add cabins from the picks or the full list. The map orders them into the shortest walking loop.</div></li>
+      <li><span>✅</span><div><b>Mark visited</b><br>The next stop updates as you go. There's a photo reminder and an optional rating at each stop.</div></li>
+    </ol>
+    <button id="introgo">Let's go</button>
   </div>
-  <button class="gps" id="gps">Show my location</button>
-  <div class="mapbar">
-    <button class="here" id="here">Correct my position</button>
-    <button id="zout" aria-label="Zoom out">−</button>
-    <button id="zin" aria-label="Zoom in">+</button>
-    <button id="center">Find me</button>
-  </div>
-  <p class="hint" id="hint"></p>
-
-  <div class="big">
-    <button class="bwc" id="bwc">Nearest change table<small id="wcsub">2 public washrooms</small></button>
-    <button class="bnext" id="bnext">Next food stop<small id="nextsub">add stops below</small></button>
-  </div>
-  <div id="out"></div>
-
-  <h2>Food route</h2>
-  <p class="tot" id="tot"></p>
-  <ul class="list" id="list"></ul>
-  <div id="maybe"></div>
-
-  <details id="addbox">
-    <summary>Add or remove stops</summary>
-    <input type="search" id="q" placeholder="Search cabins, e.g. churros, 59, poutine" autocomplete="off">
-    <div class="picker" id="picker"></div>
-  </details>
-
-  <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart (for example the Mill St gate and the big tree) make it accurate. Your stops, ratings and notes are saved on this phone only.</p>
 </div>
 
 <script>
 {
-// positions are on the official map, 1700 x 650 units; about 0.35 m per unit
 const M=0.35, WALK=50;
-const SPOTS=[
-[1,'Prince St. Pizza',200,168],[2,'WuBaEats',219,158],[3,"Craig's Cookies",202,212],[4,'Real Empanada',222,182],[5,'Carousel Bakery',240,170],[6,'Potato Bar',362,222],[7,'Japan Taco',383,231],[8,'Basque Cheesecake',470,248],[9,'Merry & Bright Bar',493,267],[10,'Brûléed Crêpe',518,222],[11,'Peacock Bakehouse',490,297],[12,'I Love Churros',508,303],[13,'Sweet Crumble',525,310],[15,'Santa Spuds',558,334],[16,'BOKU Patio',567,287],[17,'Hot Sake & Japanese Bites',660,348],[18,'Monkey Bread',680,310],[19,'Stroopwafel',698,314],[20,'Stick Shift Robata',718,362],[21,'Pierogi Miska',766,331],[22,'Donut Princess',766,355],[23,'Peppermint Patio',748,456],[25,'Sando Man!',853,488],[26,'Artisan Grilled Cheese',869,498],[27,"Balzac's Cabin",886,516],[29,'Dreamland Cotton Candy Art',809,331],[30,'Mini Pancakes',809,298],[31,'Chocoberry',809,273],[32,'Merry Matcha',809,232],[33,'Spirit of York Patio',811,172],[34,'Yorkie Burrito',811,149],[35,'The Canuck Tavern',941,167],[36,'Mercatino Di Eataly',869,218],[44,'The Whimsical Crispie Co',1014,240],[45,'The Drink of the Gods',1033,240],[46,'El Catrin Patio',1070,227],[47,'Bifana',1035,277],[48,'The SPORT Gallery Patio',1079,277],[49,'The Hot Cocoa Bar',1183,273],[50,'Tater Tot Wonderland',1220,273],[51,'Wurst Case Scenario',1268,273],[52,'Pretzel Häus',1395,271],[53,'La Belle Poutine',1418,271],[54,'Porky Donut',1459,271],[55,'Old Flame Brewing Co Patio',1484,290],[56,'Mousse Au Chocolat',1382,421],[57,'Winter Chicken Smokehouse Sandwich',1113,298],[58,'Cheesemaster Mac n Cheese',1113,314],[59,'Amritsari Fish Pakora',1113,331],[60,'Grilled Mortadella Skewers',1113,347],[61,'Swiss Raclette',1113,392],[62,"Grinch's Grill",1118,431],[63,'Thirsty Elf Bar',1118,447],[64,'Pure Spirits Smokehouse & Grill',1118,463],[65,'Jingle Bites & Brews',1186,386],[66,'Artisan Grilled Cheese (2)',1186,404],[67,'Naughty or Nice Bar',1157,448],[68,'Poutine Québécois',1184,474],
-['A','The Big Heart',179,110],['B','Immersive Nutcracker',437,265],['C','Pura Vida Chocolate Waterfall',585,320],['D',"Santa's Sleigh & Reindeer",786,418],['E',"Quince's Gingerbread Cabin",806,447],['F','Alley Press Newspaper',843,168],['G','Santa Mail',1500,226],['H',"Santa's Village",1528,226],['I','Silent Nite Disco',1378,320],['J','Harry Potter Photo Experience',946,485]
-].map(([id,name,x,y])=>({id:String(id),name,x,y,food:typeof id==='number'}));
+// [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
+// tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
+const RAW=[
+[1,'Prince St. Pizza',200,168,'S','A'],[2,'WuBaEats',219,158,'S','H'],[3,"Craig's Cookies",202,212,'D','N'],[4,'Real Empanada',222,182,'S','H'],[5,'Carousel Bakery',240,170,'D','N'],[6,'Potato Bar',362,222,'S','A'],[7,'Japan Taco',383,231,'S','N'],[8,'Basque Cheesecake',470,248,'D','N'],[9,'Merry & Bright Bar',493,267,'B','B'],[10,'Brûléed Crêpe',518,222,'D','N'],[11,'Peacock Bakehouse',490,297,'D','N'],[12,'I Love Churros',508,303,'D','N'],[13,'Sweet Crumble',525,310,'D','N'],[15,'Santa Spuds',558,334,'S','N'],[16,'BOKU Patio',567,287,'B','B'],[17,'Hot Sake & Japanese Bites',660,348,'B','B'],[18,'Monkey Bread',680,310,'D','N'],[19,'Stroopwafel',698,314,'D','N'],[20,'Stick Shift Robata',718,362,'S','H'],[21,'Pierogi Miska',766,331,'S','A'],[22,'Donut Princess',766,355,'D','N'],[23,'Peppermint Patio',748,456,'B','B'],[25,'Sando Man!',853,488,'S','A'],[26,'Artisan Grilled Cheese',869,498,'S','A'],[27,"Balzac's Cabin",886,516,'C','N'],[29,'Dreamland Cotton Candy Art',809,331,'D','N'],[30,'Mini Pancakes',809,298,'D','N'],[31,'Chocoberry',809,273,'D','N'],[32,'Merry Matcha',809,232,'C','N'],[33,'Spirit of York Patio',811,172,'B','B'],[34,'Yorkie Burrito',811,149,'S','X'],[35,'The Canuck Tavern',941,167,'B','B'],[36,'Mercatino Di Eataly',869,218,'B','B'],[44,'The Whimsical Crispie Co',1014,240,'D','A'],[45,'The Drink of the Gods',1033,240,'C','N'],[46,'El Catrin Patio',1070,227,'B','B'],[47,'Bifana',1035,277,'S','X'],[48,'The SPORT Gallery Patio',1079,277,'B','B'],[49,'The Hot Cocoa Bar',1183,273,'C','A'],[50,'Tater Tot Wonderland',1220,273,'S','A'],[51,'Wurst Case Scenario',1268,273,'S','X'],[52,'Pretzel Häus',1395,271,'S','A'],[53,'La Belle Poutine',1418,271,'S','A'],[54,'Porky Donut',1459,271,'D','A'],[55,'Old Flame Brewing Co Patio',1484,290,'B','B'],[56,'Mousse Au Chocolat',1382,421,'D','A'],[57,'Winter Chicken Smokehouse Sandwich',1113,298,'S','A'],[58,'Cheesemaster Mac n Cheese',1113,314,'S','A'],[59,'Amritsari Fish Pakora',1113,331,'S','N'],[60,'Grilled Mortadella Skewers',1113,347,'S','X'],[61,'Swiss Raclette',1113,392,'S','A'],[62,"Grinch's Grill",1118,431,'B','B'],[63,'Thirsty Elf Bar',1118,447,'B','B'],[64,'Pure Spirits Smokehouse & Grill',1118,463,'B','B'],[65,'Jingle Bites & Brews',1186,386,'B','B'],[66,'Artisan Grilled Cheese (2)',1186,404,'S','A'],[67,'Naughty or Nice Bar',1157,448,'B','B'],[68,'Poutine Québécois',1184,474,'S','A'],
+['A','The Big Heart',179,110,'P',''],['B','Immersive Nutcracker',437,265,'P',''],['C','Pura Vida Chocolate Waterfall',585,320,'P',''],['D',"Santa's Sleigh & Reindeer",786,418,'P',''],['E',"Quince's Gingerbread Cabin",806,447,'P',''],['F','Alley Press Newspaper',843,168,'P',''],['G','Santa Mail',1500,226,'P',''],['H',"Santa's Village",1528,226,'P',''],['I','Silent Nite Disco',1378,320,'P',''],['J','Harry Potter Photo Experience',946,485,'P','']];
+const SPOTS=RAW.map(([id,name,x,y,cat,h])=>({id:String(id),name,x,y,cat,h,food:typeof id==='number'}));
 const BY=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
+const CATS=[['S','Savoury food'],['D','Sweets & desserts'],['C','Hot drinks'],['B','Bars & patios'],['P','Photo ops & attractions']];
+const TAGS={H:['tH','Halal option'],N:['tN','No meat'],A:['tA','Ask'],X:['tX','Not halal'],B:['tB','Alcohol']};
+const SUG=[
+['2','🥟','Ask for the Island Bao, a halal jerk chicken bao.',''],
+['20','🍢','Halal wagyu sandos, skewers and chicken. They also sell pork, so ask for the halal items.','https://enwhmgiyknf.exactdn.com/wp-content/uploads/2025/11/Screenshot-2025-11-24-at-1.45.35-PM.jpg?strip=all'],
+['4','🥟','Corn-crust empanadas, reported halal. Confirm at the cabin.',''],
+['7','🌮','Sushi tacos with soft-shell crab or shrimp.','https://thegreenline.to/wp-content/uploads/2026/11/8-1-1024x576.webp'],
+['59','🐟','Crispy Amritsari-style fish pakora.',''],
+['15','🥔','Spiral potato on a stick.','https://enwhmgiyknf.exactdn.com/wp-content/uploads/2025/11/Screenshot-2025-11-24-at-1.42.46-PM.jpg?strip=all'],
+['12','🥖','Fresh churros.',''],['10','🥞','Torched crêpes.',''],['19','🧇','Warm stroopwafels.',''],['31','🍓','Chocolate-dipped strawberries.',''],
+['30','🥞','Mini pancakes.',''],['8','🍰','Basque burnt cheesecake.',''],['29','🍭','Cotton candy art.',''],['32','🍵','Matcha drinks.',''],
+['49','☕','Hot chocolate. Ask whether the marshmallows are gelatin-free.','https://thegreenline.to/wp-content/uploads/2026/11/7-1024x576.webp']];
 const WCS=[
 {id:'wc1',name:'Washroom, 12 Case Goods Lane',x:1037,y:420,ct:true,q:'12 Case Goods Lane, Toronto, ON'},
 {id:'wc2',name:'Washroom, 24 Tank House Lane',x:1150,y:111,ct:true,q:'24 Tank House Lane, Toronto, ON'},
 {id:'wc3',name:'Washroom near Gristmill Lane',x:597,y:240,ct:false},
 {id:'wc4',name:'Washroom by the west elevator',x:276,y:291,ct:false}];
-const GATE={x:838,y:92};
+const GATE={x:838,y:92}, MID={x:860,y:300};
 
 const KEY='dwv-raid-gps-v1';
-let S={picks:[],maybe:[],ate:{},pol:{},sc:{},me:null,cal:[]};
+let S={picks:[],maybe:[],ate:{},pol:{},sc:{},me:null,cal:[],suggest:true,intro:false};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j)S=Object.assign(S,j)}catch(e){}
-// a shared link like ?stops=34,19,25&extra=15,2 loads a list once
-{const u=new URLSearchParams(location.search),ok=v=>(v||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>x&&SPOTS.some(s=>s.id===x));
+{const u=new URLSearchParams(location.search),ok=v=>(v||'').split(',').map(x=>x.trim().toUpperCase()).filter(x=>BY[x]);
  const a=ok(u.get('stops')),b=ok(u.get('extra'));
- if(a.length||b.length){S.picks=[...new Set(S.picks.concat(a))];S.maybe=[...new Set((S.maybe||[]).concat(b))].filter(x=>!S.picks.includes(x));
-  try{localStorage.setItem(KEY,JSON.stringify(S));history.replaceState(null,'',location.pathname)}catch(e){}}}
-let hereMode=false, hot=null, live=null, acc=0, follow=true, watchId=null;
+ if(a.length||b.length){S.picks=[...new Set(S.picks.concat(a))];S.maybe=[...new Set((S.maybe||[]).concat(b))].filter(x=>!S.picks.includes(x));S.suggest=false;
+  try{history.replaceState(null,'',location.pathname)}catch(e){}}}
+let hereMode=false, hot=null, sel=null, live=null, liveOff=false, acc=0, follow=true, watchId=null, filt='all';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const meters=u=>Math.round(u*M/10)*10;
 const mins=u=>Math.max(1,Math.round(u*M/WALK));
+const tag=h=>TAGS[h]?`<span class="tag ${TAGS[h][0]}">${TAGS[h][1]}</span>`:'';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const here=()=>live&&!liveOff?S.me:(!live?S.me:null);
 
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-}
-
-// shortest loop: nearest neighbour then 2-opt, starting and ending at the start point
 function order(ids,start){
   let rest=ids.map(i=>BY[i]).filter(Boolean),path=[],cur=start;
   while(rest.length){let bi=0;rest.forEach((p,i)=>{if(d(cur,p)<d(cur,rest[bi]))bi=i});cur=rest.splice(bi,1)[0];path.push(cur)}
@@ -157,131 +276,170 @@ function order(ids,start){
 function plan(){
   const done=S.picks.filter(i=>S.ate[i]).map(i=>BY[i]).filter(Boolean);
   const todo=S.picks.filter(i=>!S.ate[i]);
-  const start=S.me||(done.length?done[done.length-1]:GATE);
+  const start=here()||(done.length?done[done.length-1]:GATE);
   return {done,todo:order(todo,start),start};
 }
+const pos=p=>`left:${p.x/17}%;top:${p.y/6.5}%`;
 
+function drawMap(P){
+  const pts=[P.start].concat(P.todo).map(p=>p.x+','+p.y).join(' ');
+  $('route').innerHTML=P.todo.length?`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/><polyline points="${pts}" fill="none" stroke="#0b63ce" stroke-width="5" stroke-dasharray="14 10" stroke-linejoin="round" stroke-linecap="round"/>`:'';
+  const next=P.todo[0];
+  let h=WCS.map(w=>`<div class="mk wc${hot===w.id?' hot':''}" style="${pos(w)}">WC</div>`).join('');
+  h+=(S.maybe||[]).map(i=>BY[i]).filter(Boolean).map(p=>`<div class="mk stop maybe" style="${pos(p)}">B</div>`).join('');
+  h+=P.done.concat(P.todo).map(p=>{const k=P.todo.indexOf(p),dn=k<0;return `<div class="mk stop${dn?' done':''}${p===next?' next':''}" style="${pos(p)}">${dn?'✓':k+1}</div>`}).join('');
+  const me=here();
+  if(me&&live&&acc){const r=Math.min(acc,120)/0.35;h+=`<div class="acc" style="${pos(me)};width:${r/8.5}%;height:${r/3.25}%"></div>`}
+  if(me)h+=`<div class="mk me${live?' live':''}" style="${pos(me)}"></div>`;
+  if(sel)h+=`<div class="mk sel" style="${pos(sel)}">${esc((sel.food?sel.id+' · ':'')+sel.name)}</div>`;
+  $('marks').innerHTML=h;
+}
 function draw(){
   const P=plan(), all=P.done.concat(P.todo), next=P.todo[0];
-  // route line through remaining stops
-  const pts=[P.start].concat(P.todo).map(p=>p.x+','+p.y).join(' ');
-  $('route').innerHTML=P.todo.length?`<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><polyline points="${pts}" fill="none" stroke="#0b63ce" stroke-width="5" stroke-dasharray="14 10" stroke-linejoin="round" stroke-linecap="round"/>`:'';
-  const pos=p=>`left:${p.x/17}%;top:${p.y/6.5}%`;
-  let h=WCS.map(w=>`<div class="mk wc${hot===w.id?' hot':''}" style="${pos(w)}">${w.ct?'WC':'wc'}</div>`).join('');
-  h+=all.map(p=>{const k=P.todo.indexOf(p),dn=k<0;return `<div class="mk stop${dn?' done':''}${p===next?' next':''}" style="${pos(p)}">${dn?'✓':k+1}</div>`}).join('');
-  h+=(S.maybe||[]).map(i=>BY[i]).filter(Boolean).map(p=>`<div class="mk stop maybe" style="${pos(p)}">B</div>`).join('');
-  if(S.me&&live&&acc){const r=acc/0.35;h+=`<div class="acc" style="${pos(S.me)};width:${r/8.5}%;height:${r/3.25}%"></div>`}
-  if(S.me)h+=`<div class="mk me${live?' live':''}" style="${pos(S.me)}"></div>`;
-  $('marks').innerHTML=h;
+  drawMap(P);
   $('nextsub').textContent=next?`${next.name} · ${meters(d(P.start,next))} m`:(S.picks.length?'all done':'add stops below');
-  const tl=(()=>{let t=0,c=P.start;for(const q of P.todo){t+=d(c,q);c=q}return t})();
+  let tl=0,c=P.start;for(const q of P.todo){tl+=d(c,q);c=q}
   $('tot').textContent=S.picks.length?`${P.done.length} of ${S.picks.length} visited${P.todo.length?` · about ${meters(tl)} m left, ${mins(tl)} min of walking`:''}. The order updates from your location.`:'';
-  // list
   $('list').innerHTML=S.picks.length?all.map(p=>{
     const k=P.todo.indexOf(p),dn=k<0,sc=S.sc[p.id]||{};
-    const dots=(who,lab)=>`<span>${lab}</span><span class="dots">${[1,2,3,4,5].map(v=>`<button data-sc="${p.id}|${who}|${v}" class="${sc[who]==v?'on':''}" aria-label="${lab} ${v} of 5">${v}</button>`).join('')}</span>`;
     return `<li class="it${dn?' isdone':''}${p===next?' isnext':''}" id="it-${p.id}">
       <div class="top"><span class="n">${dn?'✓':k+1}</span><div><div class="nm">${esc(p.name)}</div><div class="meta">${p.food?'Cabin '+p.id:'Photo op '+p.id}</div></div>
-      <button data-show="${p.id}" aria-label="Show on map">Map</button></div>
+      <button data-show="${p.id}">Map</button></div>
       ${dn&&!S.pol[p.id]?`<div class="polnag">Reminder: take a photo here.</div>`:''}
       <div class="acts"><button class="ate${dn?' on':''}" data-ate="${p.id}">${dn?'Visited ✓':'Mark visited'}</button>
-      <button class="pol${S.pol[p.id]?' on':''}" data-pol="${p.id}">${S.pol[p.id]?'Photo taken ✓':'Photo'}</button></div>
-      <details><summary>Rating and notes (optional)${sc.s?` · ${sc.s+'/5'}`:''}</summary>
-      <div class="score">${dots('s','Rating')}</div>
+      <button class="pol${S.pol[p.id]?' on':''}" data-pol="${p.id}">${S.pol[p.id]?'Photo taken ✓':'Photo'}</button>
+      <button data-pick="${p.id}">Remove</button></div>
+      <details><summary>Rating and notes (optional)${sc.s?' · '+sc.s+'/5':''}</summary>
+      <div class="score">${[1,2,3,4,5].map(v=>`<button data-sc="${p.id}|${v}" class="${sc.s==v?'on':''}" aria-label="${v} of 5">${v}</button>`).join('')}</div>
       <input type="text" data-note="${p.id}" placeholder="A note, if you want one" value="${esc(sc.note||'')}" style="margin-top:8px"></details></li>`}).join('')
-    :`<li class="empty">No stops yet. Open “Add or remove stops” below and tap the cabins you want. The route orders them into the shortest walking loop.</li>`;
+    :`<li class="empty">No stops yet. Add cabins from ${S.suggest?'the picks or ':''}the full list below, and the map orders them into the shortest walking loop.</li>`;
   const mb=(S.maybe||[]).map(i=>BY[i]).filter(Boolean);
-  $('maybe').innerHTML=mb.length?`<h2>If there's time</h2><ul class="list">${mb.map(p=>{const near=P.todo.length?P.todo.reduce((a,b)=>d(a,p)<d(b,p)?a:b):null;return `<li class="it"><div class="top"><span class="n" style="background:transparent;border:2px dashed var(--acc);color:var(--acc)">B</span><div><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id}${near?` · ${meters(d(near,p))} m from ${esc(near.name)}`:''}</div></div><button data-show="${p.id}" aria-label="Show on map">Map</button></div><div class="acts"><button data-promote="${p.id}">Add to route</button></div></li>`}).join('')}</ul>`:'';
-  drawPicker();
+  $('maybe').innerHTML=mb.length?`<h2 style="margin-top:16px">If there's time</h2><ul class="list">${mb.map(p=>{const near=P.todo.length?P.todo.reduce((a,b)=>d(a,p)<d(b,p)?a:b):null;return `<li class="it"><div class="top"><span class="n" style="background:transparent;border:2px dashed var(--acc);color:var(--acc)">B</span><div><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id}${near?` · ${meters(d(near,p))} m from ${esc(near.name)}`:''}</div></div><button data-show="${p.id}">Map</button></div><div class="acts"><button data-promote="${p.id}">Add to route</button></div></li>`}).join('')}</ul>`:'';
+  $('sugpanel').hidden=!S.suggest;
+  if(S.suggest)$('sugs').innerHTML=SUG.map(([id,em,txt,img])=>{const p=BY[id],on=S.picks.includes(id);
+    return `<div class="sug"><div class="ph">${em}${img?`<img src="${img}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div><div class="b"><div class="nm">${esc(p.name)}</div><div class="meta">Cabin ${p.id} ${tag(p.h)}</div><p>${esc(txt)}</p>
+    <button data-pick="${id}" class="${on?'on':''}">${on?'On route ✓':'Add to route'}</button><button data-show="${id}">Map</button></div></div>`}).join('');
+  drawLegend();
 }
-function drawPicker(){
+function drawLegend(){
   const q=$('q').value.trim().toLowerCase();
-  $('picker').innerHTML=SPOTS.filter(s=>!q||s.name.toLowerCase().includes(q)||s.id.toLowerCase()===q).map(s=>`<button class="pk${S.picks.includes(s.id)?' on':''}" data-pick="${s.id}">${S.picks.includes(s.id)?'✓ ':''}${esc(s.name)}<i>${s.food?'#'+s.id:'photo '+s.id}</i></button>`).join('');
+  const F=[['all','All'],['halal','Halal-friendly'],['S','Savoury'],['D','Sweets'],['C','Drinks'],['P','Photo ops']];
+  $('chips').innerHTML=F.map(([k,l])=>`<button data-f="${k}" class="${filt===k?'on':''}">${l}</button>`).join('');
+  const ok=s=>(!q||s.name.toLowerCase().includes(q)||s.id.toLowerCase()===q)&&(filt==='all'||(filt==='halal'?['H','N'].includes(s.h):s.cat===filt));
+  const html=CATS.map(([c,label])=>{const rows=SPOTS.filter(s=>s.cat===c&&ok(s)).sort((a,b)=>(+a.id||999)-(+b.id||999)||a.id.localeCompare(b.id));
+    return rows.length?`<div class="cat">${label}</div>`+rows.map(s=>{const on=S.picks.includes(s.id);return `<div class="lg"><span class="num">${s.id}</span><div><div class="nm">${esc(s.name)}</div>${tag(s.h)}</div><button data-show="${s.id}">Map</button>${c==='B'?'<span></span>':`<button data-pick="${s.id}" class="${on?'on':''}">${on?'✓':'+ Route'}</button>`}</div>`}).join(''):''}).join('');
+  $('legend').innerHTML=html||'<p class="empty">Nothing matches.</p>';
 }
 
-function focusOn(p){
-  const w=$('wrap'),m=$('mapin');
-  w.scrollTo({left:p.x/1700*m.clientWidth-w.clientWidth/2,top:p.y/650*m.clientHeight-w.clientHeight/2,behavior:'smooth'});
+// ---- map size, zoom, pinch ----
+const W=$('wrap'),MI=$('mapin');
+const getH=()=>parseFloat(MI.style.getPropertyValue('--h'));
+function setH(h,fx,fy,sx,sy){
+  const minH=Math.max(W.clientWidth/2.6157,200),maxH=Math.max(1500,minH);h=Math.max(minH,Math.min(maxH,h));
+  MI.style.setProperty('--h',h+'px');const w=h*2.6157;
+  if(fx!=null){W.scrollLeft=fx*w-sx;W.scrollTop=fy*h-sy}
 }
+function zoomAt(f,cx,cy){const h=getH(),w=h*2.6157;cx??=W.clientWidth/2;cy??=W.clientHeight/2;setH(h*f,(W.scrollLeft+cx)/w,(W.scrollTop+cy)/h,cx,cy)}
+function sizeMap(){
+  const wide=innerWidth>=960;const wh=wide?Math.max(420,Math.min(innerHeight-150,820)):Math.round(Math.min(Math.max(innerHeight*0.45,300),460));
+  W.style.setProperty('--wh',wh+'px');setH(wh);
+}
+function focusOn(p,smooth=true){
+  const w=MI.clientWidth,h=MI.clientHeight;
+  W.scrollTo({left:p.x/1700*w-W.clientWidth/2,top:p.y/650*h-W.clientHeight/2,behavior:smooth?'smooth':'auto'});
+  if(innerWidth<960&&smooth){const r=W.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)W.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+let pinch=null;
+W.addEventListener('touchstart',e=>{follow=false;if(e.touches.length===2){const [a,b]=e.touches,r=W.getBoundingClientRect(),cx=(a.clientX+b.clientX)/2-r.left,cy=(a.clientY+b.clientY)/2-r.top,h=getH();
+  pinch={d0:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),h0:h,fx:(W.scrollLeft+cx)/(h*2.6157),fy:(W.scrollTop+cy)/h,cx,cy}}},{passive:true});
+W.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();const [a,b]=e.touches;setH(pinch.h0*Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/pinch.d0,pinch.fx,pinch.fy,pinch.cx,pinch.cy)}},{passive:false});
+W.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null},{passive:true});
+W.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();const r=W.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.01),e.clientX-r.left,e.clientY-r.top)}},{passive:false});
+W.addEventListener('dblclick',e=>{if(hereMode)return;const r=W.getBoundingClientRect();zoomAt(1.6,e.clientX-r.left,e.clientY-r.top)});
+$('zin').onclick=()=>zoomAt(1.35);$('zout').onclick=()=>zoomAt(1/1.35);
+$('home').onclick=()=>{follow=false;sizeMap();focusOn(MID)};
+
+// ---- buttons ----
 const gmaps=q=>'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+encodeURIComponent(q);
-
 $('bwc').onclick=()=>{
-  const from=S.me||plan().todo[0]||null;
+  const from=here()||plan().todo[0]||null;
   const cts=WCS.filter(w=>w.ct).sort((a,b)=>from?d(from,a)-d(from,b):0);
-  const w=cts[0];hot=w.id;draw();focusOn(w);
+  const w=cts[0];hot=w.id;sel=null;draw();focusOn(w);
   $('wcsub').textContent=from?`${meters(d(from,w))} m, about ${mins(d(from,w))} min`:'turn on location for the closest';
-  $('out').innerHTML=`<div class="card"><b>${from?'Closest change table':'Change tables'}:</b> ${esc(w.name)}${from?` · about ${meters(d(from,w))} m from ${S.me?'you':'your next stop'}`:''}.<br><span class="meta">Other one: ${esc(cts[1].name)}${from?`, ${meters(d(from,cts[1]))} m`:''}. Both public washrooms have change tables and accessible stalls.</span>
+  $('out').innerHTML=`<div class="card"><b>${from?'Closest change table':'Change tables'}:</b> ${esc(w.name)}${from?` · about ${meters(d(from,w))} m from ${here()?'you':'your next stop'}`:''}.<br><span class="meta">Other one: ${esc(cts[1].name)}${from?`, ${meters(d(from,cts[1]))} m`:''}. Both public washrooms have change tables and accessible stalls.</span>
     <div class="row"><a class="btn bwc" href="${gmaps(w.q)}" target="_blank" rel="noopener">Directions in Google Maps</a><button id="wcother">Show the other one</button></div></div>`;
   $('wcother').onclick=()=>{hot=cts[1].id;draw();focusOn(cts[1])};
 };
-$('bnext').onclick=()=>{const n=plan().todo[0];if(!n){$('addbox').open=true;$('q').focus();return}focusOn(n);const el=$('it-'+n.id);if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),450)};
+$('bnext').onclick=()=>{const n=plan().todo[0];if(!n){$('q').focus();return}sel=n;draw();focusOn(n)};
 $('here').onclick=()=>{hereMode=!hereMode;$('here').classList.toggle('on',hereMode);$('hint').textContent=hereMode?'Tap the map exactly where you are standing.':''};
-$('center').onclick=()=>{follow=true;if(S.me)focusOn(S.me);else{$('hint').textContent='Tap “Show my location”, or “Correct my position” and tap your spot.'}};
-$('wrap').addEventListener('touchstart',()=>{follow=false},{passive:true});
-$('mapin').addEventListener('click',e=>{
+$('q').addEventListener('input',drawLegend);
+$('hidesug').onclick=()=>{S.suggest=false;save();draw()};
+$('how').onclick=()=>{$('intro').hidden=false};
+$('introgo').onclick=()=>{$('intro').hidden=true;S.intro=true;save()};
+
+MI.addEventListener('click',e=>{
   if(!hereMode)return;
-  const r=$('mapin').getBoundingClientRect();
+  const r=MI.getBoundingClientRect();
   const tap={x:Math.round((e.clientX-r.left)/r.width*1700),y:Math.round((e.clientY-r.top)/r.height*650)};
   hereMode=false;$('here').classList.remove('on');
-  if(live&&acc<=45){S.cal=(S.cal||[]).filter(c=>Math.hypot(c.lat-live.lat,c.lng-live.lng)>0.00015).concat({lat:live.lat,lng:live.lng,x:tap.x,y:tap.y}).slice(-6);fit();S.me=project(live.lat,live.lng);
+  if(live&&!liveOff&&acc<=45){S.cal=(S.cal||[]).filter(c=>Math.hypot(c.lat-live.lat,c.lng-live.lng)>0.00015).concat({lat:live.lat,lng:live.lng,x:tap.x,y:tap.y}).slice(-6);fit();S.me=project(live.lat,live.lng);
     $('hint').textContent=`Position corrected (${S.cal.length} correction${S.cal.length>1?'s':''}). ${S.cal.length<2?'One more correction somewhere far from here makes it more accurate.':'Good to go.'}`;}
-  else{S.me=tap;$('hint').textContent=live?'GPS is fuzzy right now (±'+Math.round(acc)+' m), so I pinned you by hand.':'Pinned by hand. Route and change-table distances now start from you.';}
+  else{S.me=tap;$('hint').textContent=live&&!liveOff?'GPS is fuzzy right now (±'+Math.round(acc)+' m), so I pinned you by hand.':'Pinned by hand. Route and change-table distances now start from you.';}
   save();draw();
 });
-const Z=[300,360,460,600];
-const zoom=dir=>{const w=$('wrap'),cx=(w.scrollLeft+w.clientWidth/2)/$('mapin').clientWidth,cy=(w.scrollTop+w.clientHeight/2)/$('mapin').clientHeight;
-  const cur=parseInt(w.style.getPropertyValue('--h'));const i=Math.max(0,Math.min(Z.length-1,Z.indexOf(cur)+dir));w.style.setProperty('--h',Z[i]+'px');
-  w.scrollLeft=cx*$('mapin').clientWidth-w.clientWidth/2;w.scrollTop=cy*$('mapin').clientHeight-w.clientHeight/2};
-$('zin').onclick=()=>zoom(1);$('zout').onclick=()=>zoom(-1);
-$('q').addEventListener('input',drawPicker);
-
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.pick){const i=t.dataset.pick;S.picks=S.picks.includes(i)?S.picks.filter(x=>x!==i):S.picks.concat(i);save();draw();}
-  else if(t.dataset.ate){const i=t.dataset.ate;if(S.ate[i])delete S.ate[i];else{S.ate[i]=Date.now();}save();draw();if(S.ate[i]&&!S.pol[i]){const el=$('it-'+i);el&&el.scrollIntoView({behavior:'smooth',block:'center'})}}
-  else if(t.dataset.promote){const i=t.dataset.promote;S.maybe=(S.maybe||[]).filter(x=>x!==i);if(!S.picks.includes(i))S.picks=S.picks.concat(i);save();draw();}
+  if(t.dataset.f){filt=t.dataset.f;drawLegend();}
+  else if(t.dataset.pick){const i=t.dataset.pick;S.picks=S.picks.includes(i)?S.picks.filter(x=>x!==i):S.picks.concat(i);S.maybe=(S.maybe||[]).filter(x=>x!==i);save();draw();}
+  else if(t.dataset.promote){const i=t.dataset.promote;S.maybe=S.maybe.filter(x=>x!==i);if(!S.picks.includes(i))S.picks=S.picks.concat(i);save();draw();}
+  else if(t.dataset.ate){const i=t.dataset.ate;if(S.ate[i])delete S.ate[i];else S.ate[i]=Date.now();save();draw();}
   else if(t.dataset.pol){const i=t.dataset.pol;S.pol[i]=!S.pol[i];save();draw();}
-  else if(t.dataset.show){hot=null;focusOn(BY[t.dataset.show]);}
-  else if(t.dataset.sc){const [i,who,v]=t.dataset.sc.split('|');const sc=Object.assign({},S.sc[i]);sc[who]=sc[who]==v?0:+v;S.sc[i]=sc;save();const op=t.closest('details');draw();const el=$('it-'+i);if(op&&el)el.querySelector('details').open=true;}
+  else if(t.dataset.show){hot=null;sel=BY[t.dataset.show];follow=false;draw();focusOn(sel);}
+  else if(t.dataset.sc){const [i,v]=t.dataset.sc.split('|');const sc=Object.assign({},S.sc[i]);sc.s=sc.s==v?0:+v;S.sc[i]=sc;save();draw();const el=$('it-'+i);if(el)el.querySelector('details').open=true;}
 });
 document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.note;if(i){S.sc[i]=Object.assign({},S.sc[i],{note:e.target.value.slice(0,200)});save();}});
 
-draw();
-// center the map on the village middle at load
-requestAnimationFrame(()=>{const w=$('wrap');w.scrollLeft=($('mapin').clientWidth-w.clientWidth)*0.45});
-
 // ---- live GPS -> map ----
-// Map is drawn on Toronto's street grid (rotated about 17 deg from true north) and squashed vertically.
-// Anchor: Tank House Lane at Cherry St. Estimate is refined by the user's "Fix my dot" taps.
+// The map is drawn on Toronto's street grid (about 17 degrees off true north) and squashed vertically.
+// Anchor: Tank House Lane at Cherry St. "Correct my position" taps refine the fit.
 const A={lat:43.650575,lng:-79.357272,x:1595,y:282}, R=17*Math.PI/180;
-const toGrid=(lat,lng)=>{const E=(lng-A.lng)*111320*Math.cos(A.lat*Math.PI/180),N=(lat-A.lat)*110574;
-  return [E*Math.cos(R)+N*Math.sin(R), E*Math.sin(R)-N*Math.cos(R)]};
+const toGrid=(lat,lng)=>{const E=(lng-A.lng)*111320*Math.cos(A.lat*Math.PI/180),N=(lat-A.lat)*110574;return [E*Math.cos(R)+N*Math.sin(R), E*Math.sin(R)-N*Math.cos(R)]};
 const PRIOR={x:[A.x,1/0.27,0],y:[A.y,0,1/0.6]};
 let TH={x:PRIOR.x.slice(),y:PRIOR.y.slice()};
-function solve3(M,v){const m=M.map((r,i)=>r.concat(v[i]));for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(m[r][c])>Math.abs(m[p][c]))p=r;[m[c],m[p]]=[m[p],m[c]];
+function solve3(Mx,v){const m=Mx.map((r,i)=>r.concat(v[i]));for(let c=0;c<3;c++){let p=c;for(let r=c+1;r<3;r++)if(Math.abs(m[r][c])>Math.abs(m[p][c]))p=r;[m[c],m[p]]=[m[p],m[c]];
   for(let r=0;r<3;r++)if(r!==c){const f=m[r][c]/m[c][c];for(let k=c;k<4;k++)m[r][k]-=f*m[c][k]}}return m.map((r,i)=>r[3]/r[i])}
 function fit(){const L=[1e-3,3e4,3e4];
-  ['x','y'].forEach(ax=>{const M=[[0,0,0],[0,0,0],[0,0,0]],v=[0,0,0],p=PRIOR[ax];
-    for(let k=0;k<3;k++){M[k][k]+=L[k];v[k]+=L[k]*p[k]}
-    (S.cal||[]).forEach(c=>{const g=toGrid(c.lat,c.lng),f=[1,g[0],g[1]];for(let a=0;a<3;a++){v[a]+=f[a]*c[ax];for(let b=0;b<3;b++)M[a][b]+=f[a]*f[b]}});
-    TH[ax]=solve3(M,v)})}
+  ['x','y'].forEach(ax=>{const Mx=[[0,0,0],[0,0,0],[0,0,0]],v=[0,0,0],p=PRIOR[ax];
+    for(let k=0;k<3;k++){Mx[k][k]+=L[k];v[k]+=L[k]*p[k]}
+    (S.cal||[]).forEach(c=>{const g=toGrid(c.lat,c.lng),f=[1,g[0],g[1]];for(let a=0;a<3;a++){v[a]+=f[a]*c[ax];for(let b=0;b<3;b++)Mx[a][b]+=f[a]*f[b]}});
+    TH[ax]=solve3(Mx,v)})}
 function project(lat,lng){const g=toGrid(lat,lng);return {x:TH.x[0]+TH.x[1]*g[0]+TH.x[2]*g[1],y:TH.y[0]+TH.y[1]*g[0]+TH.y[2]*g[1]}}
 fit();
+const distKm=(lat,lng)=>{const dx=(lng+79.3595)*111320*Math.cos(0.7618),dy=(lat-43.6503)*110574;return Math.hypot(dx,dy)/1000};
 $('gps').onclick=()=>{
-  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;live=null;$('gps').classList.remove('on');$('gps').textContent='Show my location';draw();return}
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;live=null;liveOff=false;$('gps').classList.remove('on');$('gps').textContent='Show my location';draw();return}
   if(!navigator.geolocation){$('hint').textContent='This browser has no GPS. Use “Correct my position” to pin yourself.';return}
   $('gps').textContent='Finding you…';follow=true;
   watchId=navigator.geolocation.watchPosition(p=>{
-    live={lat:p.coords.latitude,lng:p.coords.longitude};acc=p.coords.accuracy||0;S.me=project(live.lat,live.lng);
-    const off=S.me.x<-150||S.me.x>1850||S.me.y<-150||S.me.y>800;
-    $('gps').classList.add('on');$('gps').textContent=off?`Location on · ${Math.round(Math.hypot(S.me.x-1000,(S.me.y-300)*1.6)*0.27/1000*10)/10} km from the village`:`Location on · accurate to ${Math.round(acc)} m · tap to turn off`;
-    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-    draw();if(follow&&!off)focusOn(S.me);
+    live={lat:p.coords.latitude,lng:p.coords.longitude};acc=p.coords.accuracy||0;
+    const km=distKm(live.lat,live.lng);liveOff=km>0.8;
+    if(!liveOff)S.me=project(live.lat,live.lng);
+    $('gps').classList.add('on');
+    $('gps').textContent=liveOff?`You're about ${km<10?km.toFixed(1):Math.round(km)} km away. Your dot appears when you arrive.`:`Location on · accurate to ${Math.round(acc)} m · tap to turn off`;
+    save();draw();if(follow&&!liveOff)focusOn(S.me,false);
   },err=>{$('gps').classList.remove('on');$('gps').textContent='Show my location';watchId=null;
     $('hint').textContent=err.code===1?'Location is blocked. iPhone: Settings › Privacy › Location Services › Safari Websites › While Using. Then try again.':'Could not get a GPS fix. Try again outside, or use “Correct my position”.'},
   {enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 };
+
+// ---- snow ----
+{const n=innerWidth<600?28:50,s=$('snow');let h='';for(let i=0;i<n;i++){const z=2+Math.random()*5;h+=`<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;opacity:${.4+Math.random()*.5};--dx:${(Math.random()*60-30).toFixed(0)}px;animation-duration:${(8+Math.random()*10).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s"></i>`}s.innerHTML=h}
+
+sizeMap();draw();
+requestAnimationFrame(()=>focusOn(MID,false));
+addEventListener('resize',()=>{const h=getH();sizeMap();focusOn(MID,false)});
+if(!S.intro)$('intro').hidden=false;
 }
 </script>
-
-</body></html>
+</body>
+</html>
