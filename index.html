@@ -284,11 +284,11 @@ button:disabled{opacity:.35;cursor:default}
 
 
 .pk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.pk .pl{width:44px;height:44px;border-radius:12px;background:#1a5fb4;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;line-height:1}
+.pk .pl{width:44px;height:44px;border-radius:12px;background:#1a5fb4;color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;line-height:1;text-align:center}
 .pk .pl small{display:block;font-size:10px;font-weight:600;opacity:.85}
 .pk .nm{font-weight:700}.pk p{margin:2px 0 8px;font-size:13.5px;color:var(--dim)}
 .pk .acts{display:flex;gap:8px}.pk .acts>*{flex:1;min-height:40px;font-size:14px}
-.hit.p{width:30px;height:30px;background:#1a5fb4;color:#fff;font:800 12px/1 inherit;border:2px solid #fff;border-radius:8px;box-shadow:0 2px 6px #0006;display:grid;place-items:center}
+.hit.p{width:34px;height:30px;font-size:11px!important;background:#1a5fb4;color:#fff;font:800 12px/1 inherit;border:2px solid #fff;border-radius:8px;box-shadow:0 2px 6px #0006;display:grid;place-items:center}
 .pkic{width:26px;height:26px;border-radius:7px;background:#1a5fb4;color:#fff;font:800 12px/26px sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 2px 6px #0006}
 @media(max-width:959px){.tabbar a{font-size:10.5px}.tabbar a span{font-size:19px}#mapsec .leaflet-top{top:calc(60px + env(safe-area-inset-top,0px))}}
 
@@ -347,7 +347,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=23" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=24" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -414,12 +414,12 @@ button:disabled{opacity:.35;cursor:default}
     </div>
     <div class="panel" id="parkpanel">
       <h2>🅿️ Parking</h2>
-      <p class="tot">Parking is very limited on event nights. Tap a plan for driving directions. If Plan A is full, go straight to B, then C.</p>
+      <p class="tot">All five are Green P lots the Distillery itself recommends. A is on site, B is a 6-minute walk and C is a 9-minute walk. If A is full, drive straight to B. The covered ones (A2, B and C) keep you dry tonight.</p>
       <div id="parklist"></div>
-      <p class="foot" style="padding:0">Ride-share drop-off is on Trinity St, just north of Mill St. You can also <a href="https://clicknpark.com/parking-toronto/distillery-winter-village" target="_blank" rel="noopener">reserve a spot on clicknpark</a> (the village's parking partner). Lots from the official Getting Here page, Green P and WhereiPark's guide; rates change, so check the sign.</p>
+      <p class="foot" style="padding:0">Ride-share drop-off is on Trinity St, just north of Mill St. You can also <a href="https://clicknpark.com/parking-toronto/distillery-winter-village" target="_blank" rel="noopener">reserve a spot on clicknpark</a> (the village's parking partner). Lots from the Distillery's official FAQ. Walk times are estimates from ParkingNova. Rates change, so check the posted sign. You can pay with the Green P app.</p>
     </div>
 
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 23, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 24, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
@@ -455,7 +455,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=23;
+const M=0.35, WALK=50, VER=24;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -1098,12 +1098,14 @@ $('theme').onclick=()=>{const cur=S.theme||'auto',sysDark=matchMedia('(prefers-c
 applyTheme();
 // ---- parking (Plan A to C) ----
 const PARK=[
-['A','Green P lots on Distillery Lane (#230 and #267)','Right at the village: the surface lot on Distillery Lane plus underground P1 at 70 Distillery Lane, both entered from Parliament St. Closest, but they fill up first. Pay at the machine or with the Green P app.','70 Distillery Lane, Toronto, ON',43.6481,-79.3610],
-['B','Event lot, 100 Cooperage St','About 200 spaces in the Canary District, east of Cherry St. Walk west along Mill St to the gate.','100 Cooperage St, Toronto, ON',43.6527,-79.3538],
-['C','Event lot, 200 Queens Quay East','About 280 spaces by the waterfront. The longest walk, but most likely to have room late in the evening.','200 Queens Quay E, Toronto, ON',43.6457,-79.3655]];
+['A1','Green P #230, Distillery Lane surface lot','Open-air lot along Distillery Lane, right at the village. Entrance at 31A Parliament St. Accessible spots. Fills up first.','31A Parliament St, Toronto, ON',43.6483,-79.3615,'3 min walk'],
+['A2','Green P #267, 70 Distillery Lane (underground P1)','Covered, right under the village, so it is good in the rain. The Distillery says to enter from Cherry St.','70 Distillery Lane, Toronto, ON',43.6490,-79.3585,'3 min walk'],
+['B1','Green P #283, 100 Cooperage St (underground)','Covered lot in the Canary District, east of Cherry St. Walk west on Mill St to the gate.','100 Cooperage St, Toronto, ON',43.6527,-79.3538,'6 min walk'],
+['B2','Green P #285, 40 Rolling Mills Rd (covered)','Covered lot next to B1. A good backup if Cooperage is full.','40 Rolling Mills Rd, Toronto, ON',43.6533,-79.3527,'6 min walk'],
+['C','Green P #284, 83 Tannery Rd (underground)','Covered lot a little further into the Canary District. Usually the last to fill.','83 Tannery Rd, Toronto, ON',43.6522,-79.3512,'9 min walk']];
 const drive=q=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(q);
 const hav=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
-const pkWalk=k=>{const m=hav(k[4],k[5],43.6503,-79.3595)*1.3;return `about ${Math.max(2,Math.round(m/75))} min walk to the village`};
+const pkWalk=k=>`about ${k[6]} to the village`;
 $('parklist').innerHTML=PARK.map(k=>`<div class="pk"><div class="pl"><div><small>PLAN</small>${k[0]}</div></div><div><div class="nm">${esc(k[1])}</div><p>${esc(k[2])} <b>${pkWalk(k)}.</b></p>
   <div class="acts"><a class="btn dir" href="${drive(k[3])}" target="_blank" rel="noopener">Drive here</a><button data-pkmap="${k[0]}">Show on map</button></div></div></div>`).join('');
 function pkSheet(c){const k=PARK.find(x=>x[0]===c);if(!k)return;
