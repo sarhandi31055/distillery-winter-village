@@ -348,6 +348,8 @@ button:disabled{opacity:.35;cursor:default}
 #fambtn .nudge::after{content:"";position:absolute;left:100%;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:#ffb300}
 #fambtn .nudge[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){#fambtn.ask{animation:none;box-shadow:0 0 0 3px #ffb300}}
+
+#sugpanel{display:none!important}
 </style>
 </head>
 <body>
@@ -356,7 +358,7 @@ button:disabled{opacity:.35;cursor:default}
 
 <nav class="tabbar" id="tabbar" aria-label="Jump to section">
   <a href="#routepanel" data-sec="routepanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8"/></svg><b>Route</b></a>
-  <a href="#toppanel" data-sec="toppanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><b>Top 10</b></a>
+  <a href="#toppanel" data-sec="toppanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><b>Top picks</b></a>
   <a href="#mapsec" data-sec="mapsec" class="tbmap"><span class="tbc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><b>Map</b></a>
   <a href="#legendpanel" data-sec="legendpanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg><b>Cabins</b></a>
   <a href="#parkpanel" data-sec="parkpanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg><b>Parking</b></a>
@@ -368,7 +370,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=26" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=27" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -419,8 +421,8 @@ button:disabled{opacity:.35;cursor:default}
     </div>
 
     <div class="panel" id="toppanel">
-      <h2>Top 10 picks from the internet</h2>
-      <div class="seg" id="topseg"><button data-top="H" class="on">Top 10 Halal</button><button data-top="O">Top 10 Overall</button></div>
+      <h2>Top picks</h2>
+      <div class="seg" id="topseg"><button data-top="H" class="on">🌙 Halal-friendly</button><button data-top="O">⭐ Top 10 overall</button></div>
       <p class="tot" id="topnote"></p>
       <ol class="toplist" id="toplist"></ol>
       <p class="foot">Curated from Streets of Toronto (Nov 6), Destination Toronto (Nov 16), The Green Line (Nov 29), RoamRecs and efosa.ca, all 2026. Menus change, so confirm halal at the cabin.</p>
@@ -440,7 +442,7 @@ button:disabled{opacity:.35;cursor:default}
       <p class="foot" style="padding:0">Ride-share drop-off is on Trinity St, just north of Mill St. You can also <a href="https://clicknpark.com/parking-toronto/distillery-winter-village" target="_blank" rel="noopener">reserve a spot on clicknpark</a> (the village's parking partner). Lots from the Distillery's official FAQ. Walk times are estimates from ParkingNova. Rates change, so check the posted sign. You can pay with the Green P app.</p>
     </div>
 
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 26, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 27, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
@@ -476,7 +478,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=26;
+const M=0.35, WALK=50, VER=27;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
@@ -718,7 +720,7 @@ O:[
 ['5','Peameal bacon sandwich or apple fritter','St. Lawrence Market classic, new to the village this year.','rr,ef','Not halal']]};
 let topTab='H';
 function drawTop(){
-  $('topnote').textContent=topTab==='H'?'Halal or no-meat picks. Only WuBaEats and Stick Shift are named halal by a source; the rest are on a halal list or have no meat.':'The most-praised dishes across 2026 Toronto guides, halal or not.';
+  $('topnote').textContent=topTab==='H'?'Swipe sideways →  Only WuBaEats and Stick Shift are confirmed halal by a source; the rest are on a halal list or have no meat.':'Swipe sideways →  The most-praised dishes across 2026 Toronto guides, halal or not.';
   document.querySelectorAll('#topseg button').forEach(b=>b.classList.toggle('on',b.dataset.top===topTab));
   $('toplist').innerHTML=TOP[topTab].map(([id,ord,why,src,lab])=>{const p=BY[id];if(!p)return'';const on=S.picks.includes(id);
     const cls={'Halal':'tH','Halal items':'tH','No meat':'tN','Seafood':'tN','Ask':'tA','Not halal':'tX'}[lab]||'tA';
