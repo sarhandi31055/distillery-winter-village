@@ -347,7 +347,7 @@ button:disabled{opacity:.35;cursor:default}
     <div class="city" id="city" hidden></div>
     <div class="mapwrap" id="wrap">
       <div class="mapin" id="mapin" style="--h:340px">
-        <img src="map.jpg?v=22" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
+        <img src="map.jpg?v=23" alt="Official Distillery Winter Village map" id="mapimg" draggable="false">
         <svg viewBox="0 0 1700 650" preserveAspectRatio="none" id="route"></svg>
         <div id="marks"></div>
         <div id="hits"></div>
@@ -405,13 +405,6 @@ button:disabled{opacity:.35;cursor:default}
       <p class="foot">Curated from Streets of Toronto (Nov 6), Destination Toronto (Nov 16), The Green Line (Nov 29), RoamRecs and efosa.ca, all 2026. Menus change, so confirm halal at the cabin.</p>
     </div>
 
-    <div class="panel" id="parkpanel">
-      <h2>🅿️ Parking</h2>
-      <p class="tot">Parking is very limited on event nights. Tap a plan for driving directions. If Plan A is full, go straight to B, then C.</p>
-      <div id="parklist"></div>
-      <p class="foot" style="padding:0">Ride-share drop-off is on Trinity St, just north of Mill St. You can also <a href="https://clicknpark.com/parking-toronto/distillery-winter-village" target="_blank" rel="noopener">reserve a spot on clicknpark</a> (the village's parking partner). Lots from the official Getting Here page, Green P and WhereiPark's guide; rates change, so check the sign.</p>
-    </div>
-
     <div class="panel" id="legendpanel">
       <h2>All cabins</h2>
       <input type="search" id="q" placeholder="Search by name or number" autocomplete="off">
@@ -419,7 +412,14 @@ button:disabled{opacity:.35;cursor:default}
       <div id="legend"></div>
       <p class="foot"><span class="tag tH">Halal option</span> reported halal items. <span class="tag tN">No meat</span> sweets, veggie or seafood. <span class="tag tA">Ask</span> may contain pork, alcohol or gelatin. <span class="tag tX">Not halal</span></p>
     </div>
-    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 22, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
+    <div class="panel" id="parkpanel">
+      <h2>🅿️ Parking</h2>
+      <p class="tot">Parking is very limited on event nights. Tap a plan for driving directions. If Plan A is full, go straight to B, then C.</p>
+      <div id="parklist"></div>
+      <p class="foot" style="padding:0">Ride-share drop-off is on Trinity St, just north of Mill St. You can also <a href="https://clicknpark.com/parking-toronto/distillery-winter-village" target="_blank" rel="noopener">reserve a spot on clicknpark</a> (the village's parking partner). Lots from the official Getting Here page, Green P and WhereiPark's guide; rates change, so check the sign.</p>
+    </div>
+
+    <p class="foot">The blue dot uses your phone's GPS, matched to the official map by hand. If it looks off, tap “Correct my position”, then tap where you really are. Two corrections far apart make it accurate. Your stops, notes and photos stay on this phone only. Family sharing sends your location only while it's on. Version 23, Dec 4. <button id="hardreset" style="min-height:34px;font-size:13px;margin-top:6px">↻ Get latest version</button></p>
   </div>
   </section>
  </div>
@@ -455,7 +455,7 @@ button:disabled{opacity:.35;cursor:default}
 <script src="leaflet/leaflet.js"></script>
 <script>
 {
-const M=0.35, WALK=50, VER=22;
+const M=0.35, WALK=50, VER=23;
 // [id, name, x, y, category, halal tag]  S savoury, D sweets, C hot drinks, B bars & patios, P photo ops
 // tags: H halal option reported, N no meat, A ask, X not halal, B serves alcohol
 const RAW=[
